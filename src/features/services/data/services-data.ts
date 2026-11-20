@@ -1,4 +1,11 @@
 import { ASSETS } from '@/config/assets';
+import { DEFAULT_LOCALE, type Locale } from '@/i18n/config';
+import { localized, overlayList } from '@/i18n/localize';
+import {
+  DEFAULT_SPEC_LABELS_AR,
+  SERVICE_CATEGORY_LABELS_AR,
+  SERVICES_AR,
+} from './services-data.ar';
 
 /*
  * Service catalogue. The order here is the order on the site (numbering, menus, booking forms).
@@ -796,7 +803,7 @@ export const ALL_SERVICES: ServiceDetail[] = [
     bgClass: 'bg-[#6ee7b7]',
     accentHex: '#6ee7b7',
     image: ASSETS.services.wallpaper,
-    alt: 'Wallpaper & Wall Finishing by Exotic Tint Qatar',
+    alt: 'Gold palm-leaf feature wallpaper — premium wallpaper and wall finishing in Qatar',
     keyStats: [
       { label: 'Styles', value: 'Patterned & Textured', sub: 'Feature or Full-Room' },
       { label: 'Spaces', value: 'Homes & Business', sub: 'Villas, Majlis, Offices' },
@@ -947,7 +954,7 @@ export const ALL_SERVICES: ServiceDetail[] = [
     bgClass: 'bg-[#d9f941]',
     accentHex: '#d9f941',
     image: ASSETS.services.smartFilm,
-    alt: 'Smart Film switchable privacy glass by Exotic Tint Qatar',
+    alt: 'Meeting room with frosted privacy glass — switchable smart film in Qatar offices',
     keyStats: [
       { label: 'Privacy', value: 'On Demand', sub: 'Clear ↔ Frosted' },
       { label: 'Control', value: 'Switch or Remote', sub: 'Chosen per Project' },
@@ -1090,7 +1097,7 @@ export const ALL_SERVICES: ServiceDetail[] = [
     bgClass: 'bg-[#049adb]',
     accentHex: '#049adb',
     image: ASSETS.services.safetyFilm,
-    alt: 'Safety & Security Film by Exotic Tint Qatar',
+    alt: 'Shattered safety glass held together in place — safety and security window film in Qatar',
     keyStats: [
       { label: 'Glass Retention', value: 'Holds Shards', sub: 'If the Glass Breaks' },
       { label: 'Security', value: 'Harder to Break In', sub: 'Delays Forced Entry' },
@@ -1216,6 +1223,22 @@ export const ALL_SERVICES: ServiceDetail[] = [
   },
 ];
 
-export function getServiceBySlug(slug: string): ServiceDetail | undefined {
-  return ALL_SERVICES.find((service) => service.slug === slug);
+/** The service catalogue in a language (English is the source; Arabic is an overlay). */
+export const getServices = localized<ServiceDetail[]>(ALL_SERVICES, {
+  ar: (list) => overlayList(list, SERVICES_AR, (s) => s.slug),
+});
+
+export function getServiceBySlug(
+  slug: string,
+  locale: Locale = DEFAULT_LOCALE
+): ServiceDetail | undefined {
+  return getServices(locale).find((service) => service.slug === slug);
+}
+
+export function getServiceCategoryLabels(locale: Locale): Record<ServiceCategory, string> {
+  return locale === 'ar' ? SERVICE_CATEGORY_LABELS_AR : SERVICE_CATEGORY_LABELS;
+}
+
+export function getDefaultSpecLabels(locale: Locale): SpecLabels {
+  return locale === 'ar' ? DEFAULT_SPEC_LABELS_AR : DEFAULT_SPEC_LABELS;
 }

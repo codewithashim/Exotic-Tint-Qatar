@@ -1,4 +1,6 @@
 import { ASSETS } from '@/config/assets';
+import { localized, overlayList } from '@/i18n/localize';
+import { GALLERY_ITEMS_AR, SPOTLIGHT_AR } from './gallery-data.ar';
 
 export type MediaType = 'image' | 'video';
 
@@ -331,7 +333,20 @@ export const GALLERY_ITEMS: GalleryItem[] = [
 ];
 
 /** Before/after comparisons shown in the gallery hero "lab". */
-export const SPOTLIGHT_COMPARISONS = [
+export interface SpotlightComparison {
+  id: string;
+  badge: string;
+  title: string;
+  location: string;
+  beforeLabel: string;
+  afterLabel: string;
+  image: string;
+  metrics: string[];
+  serviceSlug: string;
+  accentColor?: string;
+}
+
+export const SPOTLIGHT_COMPARISONS: SpotlightComparison[] = [
   {
     id: 'spot-marble',
     badge: '8-MIL SELF-HEALING TPU',
@@ -369,3 +384,12 @@ export const SPOTLIGHT_COMPARISONS = [
     metrics: ['79% Total Solar Rejected', '-32% Kahramaa AC Savings', '87% Glare Reduction'],
   },
 ];
+
+/** Gallery items in a language. `tags` and `serviceTitle` stay English (filter / booking keys). */
+export const getGalleryItems = localized<GalleryItem[]>(GALLERY_ITEMS, {
+  ar: (list) => overlayList(list, GALLERY_ITEMS_AR, (item) => item.id),
+});
+
+export const getSpotlightComparisons = localized<SpotlightComparison[]>(SPOTLIGHT_COMPARISONS, {
+  ar: (list) => overlayList(list, SPOTLIGHT_AR, (s) => s.id),
+});

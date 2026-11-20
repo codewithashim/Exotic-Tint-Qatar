@@ -5,7 +5,12 @@ import { ArrowRight } from 'lucide-react';
 import SiteLink from '@/components/ui/SiteLink';
 import { ROUTES } from '@/config/routes';
 import { BOOKING_AREAS } from '@/config/site';
-import { ALL_SERVICES, SERVICE_CATEGORY_LABELS, type ServiceDetail } from '@/features/services';
+import {
+  useServiceCategoryLabels,
+  useServices,
+  type ServiceDetail,
+} from '@/features/services';
+import { useI18n } from '@/i18n/I18nProvider';
 
 interface ServicesMegaMenuProps {
   /** Called when a page link in the menu is followed (closes the menu). */
@@ -13,9 +18,6 @@ interface ServicesMegaMenuProps {
   onQuickBook: (serviceId: string) => void;
   onPickArea: (area: string) => void;
 }
-
-const glassFilmServices = ALL_SERVICES.filter((s) => s.category === 'glass-film');
-const surfaceInteriorServices = ALL_SERVICES.filter((s) => s.category === 'surface-interior');
 
 function MegaMenuServiceItem({
   item,
@@ -28,15 +30,16 @@ function MegaMenuServiceItem({
   onHover: () => void;
   onClick: () => void;
 }) {
+  const { t, fmt } = useI18n();
   return (
     <SiteLink
       href={ROUTES.service(item.slug)}
       onMouseEnter={onHover}
       onNavigate={onClick}
-      className={`w-full p-2.5 xl:p-3 rounded-2xl border-2 text-left transition-all flex items-start justify-between gap-3 cursor-pointer ${
+      className={`w-full p-2.5 xl:p-3 rounded-2xl border-2 text-start transition-all flex items-start justify-between gap-3 cursor-pointer ${
         isHovered
           ? `${item.bgClass} text-[#121118] border-black shadow-[3px_3px_0px_#000]`
-          : 'bg-[#121118] text-white border-black/60 hover:border-white/30'
+          : 'bg-page text-fg border-black/60 hover:border-fg/30'
       }`}
     >
       <div className="min-w-0">
@@ -52,13 +55,13 @@ function MegaMenuServiceItem({
         </div>
         <p
           className={`text-[11px] mt-1 line-clamp-1 ${
-            isHovered ? 'text-black/80 font-semibold' : 'text-slate-400'
+            isHovered ? 'text-black/80 font-semibold' : 'text-fg-muted'
           }`}
         >
-          {item.badge} · Click for full specs &amp; simulator
+          {fmt(t.header.megaItemHint, { badge: item.badge })}
         </p>
       </div>
-      <ArrowRight className="w-4 h-4 shrink-0 mt-1" />
+      <ArrowRight className="w-4 h-4 shrink-0 mt-1 rtl:-scale-x-100" />
     </SiteLink>
   );
 }
@@ -82,11 +85,11 @@ function ServiceColumn({
 }) {
   return (
     <div className="space-y-2.5">
-      <div className="flex items-center justify-between border-b border-white/10 pb-2">
+      <div className="flex items-center justify-between border-b border-fg/10 pb-2">
         <span className={`font-mono font-extrabold text-[11px] uppercase ${headingClass}`}>
           {heading}
         </span>
-        <span className="text-[10px] font-mono text-slate-400">{meta}</span>
+        <span className="text-[10px] font-mono text-fg-muted">{meta}</span>
       </div>
       <div className="space-y-2">
         {services.map((item) => (
@@ -109,17 +112,24 @@ export default function ServicesMegaMenu({
   onQuickBook,
   onPickArea,
 }: ServicesMegaMenuProps) {
-  const [hovered, setHovered] = useState<ServiceDetail>(ALL_SERVICES[0]);
+  const { t, fmt, area } = useI18n();
+  const services = useServices();
+  const categoryLabels = useServiceCategoryLabels();
+  const glassFilmServices = services.filter((s) => s.category === 'glass-film');
+  const surfaceInteriorServices = services.filter((s) => s.category === 'surface-interior');
+  const [hoveredSlug, setHoveredSlug] = useState(services[0].slug);
+  const hovered = services.find((s) => s.slug === hoveredSlug) ?? services[0];
+  const setHovered = (s: ServiceDetail) => setHoveredSlug(s.slug);
 
   return (
-    <div className="hidden lg:block border-t-2 border-black bg-[#121118]/98 backdrop-blur-2xl py-5 px-6 shadow-2xl max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain">
-      <div className="max-w-6xl mx-auto rounded-3xl bg-[#1a1922] border-2 border-black shadow-[8px_8px_0px_#000] p-5 xl:p-6 grid grid-cols-12 gap-5 xl:gap-6">
+    <div className="mega-menu hidden lg:block border-t-2 border-black bg-page/98 backdrop-blur-2xl py-5 px-6 shadow-2xl max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain">
+      <div className="max-w-6xl mx-auto rounded-3xl bg-surface border-2 border-black shadow-[8px_8px_0px_#000] p-5 xl:p-6 grid grid-cols-12 gap-5 xl:gap-6">
         {/* Column 1: glass & window films */}
         <div className="col-span-4">
           <ServiceColumn
-            heading={SERVICE_CATEGORY_LABELS['glass-film']}
-            headingClass="text-[#f27438]"
-            meta="Sun · Frosted · Smart · Safety"
+            heading={categoryLabels['glass-film']}
+            headingClass="text-tangerine"
+            meta={t.header.megaGlassMeta}
             services={glassFilmServices}
             hovered={hovered}
             onHover={setHovered}
@@ -130,37 +140,38 @@ export default function ServicesMegaMenu({
         {/* Column 2: surface & interior finishes + dispatch zones */}
         <div className="col-span-4 flex flex-col justify-between space-y-3">
           <ServiceColumn
-            heading={SERVICE_CATEGORY_LABELS['surface-interior']}
-            headingClass="text-[#d9f941]"
-            meta="Surfaces · Fabric · Walls"
+            heading={categoryLabels['surface-interior']}
+            headingClass="text-lime"
+            meta={t.header.megaSurfaceMeta}
             services={surfaceInteriorServices}
             hovered={hovered}
             onHover={setHovered}
             onNavigate={onNavigate}
           />
 
-          <div className="p-3.5 rounded-2xl bg-[#121118] border-2 border-black space-y-2">
+          <div className="p-3.5 rounded-2xl bg-page border-2 border-black space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <p className="font-mono font-extrabold text-[10px] uppercase text-[#6ee7b7]">
-                QATAR DISPATCH ZONES
+              <p className="font-mono font-extrabold text-[10px] uppercase text-mint">
+                {t.header.dispatchZones}
               </p>
               <SiteLink
                 href={ROUTES.services}
                 onNavigate={onNavigate}
-                className="text-[10px] font-mono font-extrabold text-[#d9f941] underline cursor-pointer"
+                className="text-[10px] font-mono font-extrabold text-lime underline cursor-pointer"
               >
-                View All {ALL_SERVICES.length} Services Page →
+                {fmt(t.header.viewAllServices, { count: services.length })}{' '}
+                <span className="inline-block rtl:-scale-x-100">→</span>
               </SiteLink>
             </div>
             <div className="flex flex-wrap gap-1.5">
-              {BOOKING_AREAS.map((area) => (
+              {BOOKING_AREAS.map((a) => (
                 <button
-                  key={area}
+                  key={a}
                   type="button"
-                  onClick={() => onPickArea(area)}
-                  className="px-2 py-1 rounded-md bg-[#1a1922] hover:bg-[#f27438] hover:text-black text-[10px] font-mono font-bold text-slate-200 border border-white/15 transition-colors cursor-pointer"
+                  onClick={() => onPickArea(a)}
+                  className="px-2 py-1 rounded-md bg-surface hover:bg-[#f27438] hover:text-black text-[10px] font-mono font-bold text-fg-soft border border-fg/15 transition-colors cursor-pointer"
                 >
-                  📍 {area}
+                  📍 {area(a)}
                 </button>
               ))}
             </div>
@@ -175,7 +186,7 @@ export default function ServicesMegaMenu({
             <div>
               <div className="flex items-center justify-between gap-2 mb-2.5">
                 <span className="px-2.5 py-0.5 rounded bg-white border-2 border-black font-mono font-extrabold text-[10px] uppercase">
-                  SPOTLIGHT #{hovered.num}
+                  {fmt(t.header.spotlight, { num: hovered.num })}
                 </span>
                 <span className="font-mono font-extrabold text-[10px] uppercase">
                   {hovered.badge}
@@ -206,14 +217,14 @@ export default function ServicesMegaMenu({
                 onNavigate={onNavigate}
                 className="py-2 px-3 rounded-xl bg-white hover:bg-[#d9f941] text-[#121118] font-display font-extrabold text-xs border-2 border-black shadow-[2px_2px_0px_#000] transition-colors cursor-pointer text-center"
               >
-                Service Page →
+                {t.header.servicePage} <span className="inline-block rtl:-scale-x-100">→</span>
               </SiteLink>
               <button
                 type="button"
                 onClick={() => onQuickBook(hovered.id)}
-                className="py-2 px-3 rounded-xl bg-[#121118] hover:bg-black/85 text-white font-display font-extrabold text-xs border-2 border-black transition-colors cursor-pointer text-center"
+                className="py-2 px-3 rounded-xl bg-page hover:bg-black/85 text-fg font-display font-extrabold text-xs border-2 border-black transition-colors cursor-pointer text-center"
               >
-                Book in 60s 🔥
+                {t.common.bookIn60Short} 🔥
               </button>
             </div>
           </div>

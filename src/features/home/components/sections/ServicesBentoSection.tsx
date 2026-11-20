@@ -1,7 +1,8 @@
 'use client';
 
 import { ArrowRight } from 'lucide-react';
-import { ALL_SERVICES } from '@/features/services';
+import { useServices } from '@/features/services';
+import { useI18n } from '@/i18n/I18nProvider';
 import { SITE_CONFIG } from '@/config/site';
 import SiteLink from '@/components/ui/SiteLink';
 import { ROUTES } from '@/config/routes';
@@ -10,27 +11,35 @@ import { useSiteNavigation } from '@/hooks/use-site-navigation';
 /** Bento grid of every service; each card links to its detail page. */
 export default function ServicesBentoSection() {
   const { openService: openServiceDetailPage } = useSiteNavigation();
+  const { t, fmt } = useI18n();
+  const b = t.home.bento;
+  const ALL_SERVICES = useServices();
+  const arrow = <span className="inline-block rtl:-scale-x-100">→</span>;
 
   return (
     <section id="services" className="max-w-6xl mx-auto px-4 sm:px-6 pb-14 sm:pb-24">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 mb-8 border-b border-white/15">
+      <div
+        data-reveal
+        className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 mb-8 border-b border-fg/15"
+      >
         <div>
-          <h2 className="font-display font-extrabold text-2xl sm:text-5xl text-white tracking-tight">
-            Our Premium Window Tinting &amp; Protection Services
+          <h2 className="font-display font-extrabold text-2xl sm:text-5xl text-fg tracking-tight">
+            {b.title}
           </h2>
-          <p className="text-xs text-slate-400 mt-1">
-            Click any service card below to open its interactive Service Details &amp;
-            Simulator Page.
+          <p className="text-xs text-fg-muted mt-1">
+            {b.intro}
           </p>
         </div>
-        <span className="text-xs font-mono font-bold text-[#d9f941]">
-          {ALL_SERVICES.length} Specialized Pages →
+        <span className="text-xs font-mono font-bold text-lime">
+          {fmt(b.pages, { count: ALL_SERVICES.length })} {arrow}
         </span>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Big left feature card: service 01 */}
+        {/* Big start-side feature card: service 01 */}
         <article
+          data-reveal="start"
+          data-tilt
           onClick={() => openServiceDetailPage(ALL_SERVICES[0].slug)}
           className={`lg:col-span-5 lg:row-span-2 rounded-3xl ${ALL_SERVICES[0].bgClass} text-[#121118] border-2 border-black shadow-[6px_6px_0px_#000] p-6 sm:p-7 flex flex-col justify-between relative overflow-hidden group cursor-pointer hover:translate-y-[-3px] transition-transform`}
         >
@@ -64,14 +73,16 @@ export default function ServicesBentoSection() {
 
             <div className="pt-2 flex flex-wrap items-center gap-2.5">
               <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white group-hover:bg-[#d9f941] text-[#121118] font-extrabold text-xs border-2 border-black shadow-[4px_4px_0px_#000] transition-colors">
-                <span>Explore Service Details &amp; Simulator →</span>
+                <span>
+                  {b.explore} {arrow}
+                </span>
               </span>
             </div>
           </div>
         </article>
 
         {/* Right 2x2 sub-grid: services 02–05 */}
-        <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5" data-reveal data-reveal-stagger>
           {ALL_SERVICES.slice(1, 5).map((service) => (
             <article
               key={service.id}
@@ -105,7 +116,7 @@ export default function ServicesBentoSection() {
                       {service.title}
                     </SiteLink>
                   </h3>
-                  <ArrowRight className="w-5 h-5 shrink-0 mt-0.5 group-hover:translate-x-1 transition-transform" />
+                  <ArrowRight className="w-5 h-5 shrink-0 mt-0.5 rtl:-scale-x-100 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform" />
                 </div>
 
                 <p className="text-xs font-medium text-black/85 mt-1.5 leading-relaxed">
@@ -114,8 +125,10 @@ export default function ServicesBentoSection() {
               </div>
 
               <div className="mt-4 pt-3 border-t border-black/15 flex items-center justify-between text-[11px] font-mono font-extrabold">
-                <span>Service #{service.num}</span>
-                <span className="underline">View Details &amp; Specs →</span>
+                <span>{fmt(b.serviceNum, { num: service.num })}</span>
+                <span className="underline">
+                  {b.viewDetails} {arrow}
+                </span>
               </div>
             </article>
           ))}
@@ -123,7 +136,7 @@ export default function ServicesBentoSection() {
       </div>
 
       {/* Bottom row: remaining services as wide banner cards + direct call banner */}
-      <div id="blogs" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mt-5">
+      <div id="blogs" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mt-5" data-reveal data-reveal-stagger>
         {ALL_SERVICES.slice(5).map((service) => (
           <article
             key={service.id}
@@ -153,7 +166,7 @@ export default function ServicesBentoSection() {
                 <p className="text-xs font-medium text-black/85 mt-1">{service.desc}</p>
               </div>
             </div>
-            <ArrowRight className="w-6 h-6 shrink-0 group-hover:translate-x-1 transition-transform self-end sm:self-center" />
+            <ArrowRight className="w-6 h-6 shrink-0 rtl:-scale-x-100 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform self-end sm:self-center" />
           </article>
         ))}
 
@@ -163,17 +176,17 @@ export default function ServicesBentoSection() {
         >
           <div className="space-y-1">
             <span className="font-mono font-extrabold text-[10px] sm:text-xs uppercase bg-white px-2 py-0.5 rounded border border-black">
-              CALL US! +974 31608423
+              {fmt(b.callBadge, { phone: '' })}
+              <bdi dir="ltr">{SITE_CONFIG.phone.display}</bdi>
             </span>
             <h3 className="font-display font-extrabold text-lg sm:text-2xl tracking-tight pt-1">
-              Premium Tint &amp; Protection for Your Windows!
+              {b.callTitle}
             </h3>
             <p className="text-xs font-medium text-black/85">
-              Enhance Privacy, Block UV Rays &amp; Protect Your Surfaces with High-Quality
-              Tint Solutions!
+              {b.callBody}
             </p>
           </div>
-          <ArrowRight className="w-6 h-6 shrink-0 group-hover:translate-x-1 transition-transform" />
+          <ArrowRight className="w-6 h-6 shrink-0 rtl:-scale-x-100 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform" />
         </a>
       </div>
     </section>

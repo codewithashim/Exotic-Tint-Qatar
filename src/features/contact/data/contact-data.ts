@@ -1,36 +1,18 @@
-export const REQUEST_MODES = [
-  {
-    id: 'Fast 60-Second Quote',
-    label: '⚡ Fast 60-Second Service Quote',
-    desc: 'Get an instant flat-rate price and priority callback.',
-  },
-  {
-    id: 'Mobile On-Site Service',
-    label: '🏡 Mobile On-Site Service',
-    desc: 'We come to your villa, apartment or office anywhere in Qatar.',
-  },
-  {
-    id: 'Free On-Site Villa/Office Audit',
-    label: '📐 Free On-Site Villa / Office Audit',
-    desc: 'We bring physical film samples & measure your glass/stone.',
-  },
+/**
+ * Contact form option keys. These values are stable (sent with the request); their labels and the
+ * contact FAQs live in the dictionary under `contact.modes`, `contact.times` and `contact.faqs`.
+ */
+export const REQUEST_MODE_IDS = [
+  'Fast 60-Second Quote',
+  'Mobile On-Site Service',
+  'Free On-Site Villa/Office Audit',
 ] as const;
 
-export const CONTACT_FAQS = [
-  {
-    q: 'How fast will Exotic Tint Qatar call me back after I submit the 60-second form?',
-    a: 'During our operating hours (8:00 AM – 6:00 PM, 7 days a week), our Doha dispatch desk typically responds within 10 to 15 minutes with your flat-rate quote and available installation slots.',
-  },
-  {
-    q: 'Do you work on-site at my villa, apartment or office?',
-    a: 'Yes. Our team comes to you anywhere in Qatar. We just need access to the glass, surfaces or walls being treated and a standard power outlet.',
-  },
-  {
-    q: 'Do you charge extra for on-site measurements for residential villas or commercial offices?',
-    a: 'No! Our on-site glazing consultations, laser heat demonstrations, and marble/sofa surface inspections are 100% free across Doha, Lusail, The Pearl-Qatar, Al Kheesa, Al Gharrafa, Al Rayyan, and Wakra.',
-  },
-  {
-    q: 'Can I book multiple services together (for example, Villa Tinting + Marble Protection + Sofa Nano Coating)?',
-    a: 'Yes! You can select both a primary service and an optional combo service in the booking ticket above. We can dispatch a multi-specialist team to complete your windows, marble tables, and Majlis sofas on the same day.',
-  },
-];
+export const TIME_SLOT_IDS = [
+  'Morning (8:00 AM – 12:00 PM)',
+  'Afternoon (12:00 PM – 3:00 PM)',
+  'Late Afternoon (3:00 PM – 6:00 PM)',
+] as const;
+
+/** Sentinel value for "no second service". */
+export const NO_COMBO_SERVICE = 'None (Single Service)';

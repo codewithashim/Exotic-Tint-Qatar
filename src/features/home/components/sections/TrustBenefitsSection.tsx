@@ -1,70 +1,43 @@
+'use client';
+
 import { ShieldCheck, Sun, ThermometerSnowflake, Zap } from 'lucide-react';
+import { useI18n } from '@/i18n/I18nProvider';
 
 /** "Why customers trust us" — four key benefit cards. */
 export default function TrustBenefitsSection() {
+  const { t } = useI18n();
+  const c = t.home.trust;
+  const cards = [
+    { Icon: ThermometerSnowflake, bg: 'bg-[#f27438]', title: c.heatTitle, body: c.heatBody },
+    { Icon: Sun, bg: 'bg-[#d9f941]', title: c.uvTitle, body: c.uvBody },
+    { Icon: ShieldCheck, bg: 'bg-[#6ee7b7]', title: c.privacyTitle, body: c.privacyBody },
+    { Icon: Zap, bg: 'bg-[#f45b9a]', title: c.energyTitle, body: c.energyBody },
+  ];
+
   return (
     <section id="about" className="max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-10 sm:pt-16 sm:pb-14">
-        <div className="mb-6">
-          <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-white">
-            Qatar’s Top Window Tint &amp; Protection Experts
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-300 mt-1">
-            At Exotic Tint Qatar, we’re proud to be the leading provider of window tinting
-            Qatar services. Here’s why customers trust us:
-          </p>
-        </div>
+      <div className="mb-6" data-reveal>
+        <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-fg">{c.title}</h2>
+        <p className="text-xs sm:text-sm text-fg-dim mt-1">{c.intro}</p>
+      </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="p-5 rounded-2xl bg-[#1a1922] border-2 border-black shadow-[4px_4px_0px_#000] space-y-2">
-            <span className="w-10 h-10 rounded-xl bg-[#f27438] border-2 border-black flex items-center justify-center text-black">
-              <ThermometerSnowflake className="w-5 h-5" />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" data-reveal data-reveal-stagger>
+        {cards.map(({ Icon, bg, title, body }) => (
+          <div
+            key={title}
+            data-tilt
+            className="group p-5 rounded-2xl bg-surface border-2 border-black shadow-[4px_4px_0px_#000] space-y-2 transition-[border-color,box-shadow] duration-300 hover:border-fg/20 hover:shadow-[6px_6px_0px_#000]"
+          >
+            <span
+              className={`w-10 h-10 rounded-xl ${bg} border-2 border-black flex items-center justify-center text-black transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110`}
+            >
+              <Icon className="w-5 h-5" />
             </span>
-            <h3 className="font-display font-extrabold text-lg text-white">
-              Heat Reduction
-            </h3>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              Keep spaces cool and comfortable with our heat rejection window film.
-            </p>
+            <h3 className="font-display font-extrabold text-lg text-fg">{title}</h3>
+            <p className="text-xs text-fg-dim leading-relaxed">{body}</p>
           </div>
-
-          <div className="p-5 rounded-2xl bg-[#1a1922] border-2 border-black shadow-[4px_4px_0px_#000] space-y-2">
-            <span className="w-10 h-10 rounded-xl bg-[#d9f941] border-2 border-black flex items-center justify-center text-black">
-              <Sun className="w-5 h-5" />
-            </span>
-            <h3 className="font-display font-extrabold text-lg text-white">
-              99% UV Protection
-            </h3>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              Safeguard interiors and skin with privacy window tinting solutions.
-            </p>
-          </div>
-
-          <div className="p-5 rounded-2xl bg-[#1a1922] border-2 border-black shadow-[4px_4px_0px_#000] space-y-2">
-            <span className="w-10 h-10 rounded-xl bg-[#6ee7b7] border-2 border-black flex items-center justify-center text-black">
-              <ShieldCheck className="w-5 h-5" />
-            </span>
-            <h3 className="font-display font-extrabold text-lg text-white">
-              Privacy &amp; Security
-            </h3>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              Daytime privacy films, frosted and smart glass, and safety film that holds
-              broken glass together.
-            </p>
-          </div>
-
-          <div className="p-5 rounded-2xl bg-[#1a1922] border-2 border-black shadow-[4px_4px_0px_#000] space-y-2">
-            <span className="w-10 h-10 rounded-xl bg-[#f45b9a] border-2 border-black flex items-center justify-center text-black">
-              <Zap className="w-5 h-5" />
-            </span>
-            <h3 className="font-display font-extrabold text-lg text-white">
-              Energy Savings
-            </h3>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              Lower AC costs and reduce electricity bills with commercial window tinting
-              Doha and home window tinting Qatar.
-            </p>
-          </div>
-        </div>
+        ))}
+      </div>
     </section>
   );
 }

@@ -1,7 +1,9 @@
 'use client';
 
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
-import { ALL_SERVICES, type ServiceDetail } from '@/features/services/data/services-data';
+import type { ServiceDetail } from '@/features/services/data/services-data';
+import { useServices } from '@/features/services/hooks';
+import { useI18n } from '@/i18n/I18nProvider';
 import SiteLink from '@/components/ui/SiteLink';
 import { ROUTES } from '@/config/routes';
 import { useSiteNavigation } from '@/hooks/use-site-navigation';
@@ -17,24 +19,27 @@ export default function ServicesCatalogGrid({
   handleQuickBookService,
 }: ServicesCatalogGridProps) {
   const { openService: onSelectService } = useSiteNavigation();
+  const { t, fmt } = useI18n();
+  const h = t.services.hub;
+  const ALL_SERVICES = useServices();
 
   return (
     <section className="max-w-6xl mx-auto px-4 sm:px-6 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/15 pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-fg/15 pb-4" data-reveal>
         <div>
-          <span className="text-xs font-mono font-extrabold uppercase text-[#f27438]">
-            COMPLETE SERVICE CATALOG
+          <span className="text-xs font-mono font-extrabold uppercase text-tangerine">
+            {h.catalogEyebrow}
           </span>
-          <h2 className="font-display font-extrabold text-2xl sm:text-4xl text-white mt-0.5">
-            Showing {filteredServices.length} of {ALL_SERVICES.length} Specialized Services
+          <h2 className="font-display font-extrabold text-2xl sm:text-4xl text-fg mt-0.5">
+            {fmt(h.catalogTitle, { shown: filteredServices.length, total: ALL_SERVICES.length })}
           </h2>
         </div>
-        <p className="text-xs font-mono text-[#d9f941]">
-          Click any service card to launch its live Specification Lab →
+        <p className="text-xs font-mono text-lime">
+          {h.catalogHint} <span className="inline-block rtl:-scale-x-100">→</span>
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6" data-reveal data-reveal-stagger>
         {filteredServices.map((service) => (
           <article
             key={service.slug}
@@ -43,8 +48,8 @@ export default function ServicesCatalogGrid({
             <div className="space-y-4">
               {/* Top Header */}
               <div className="flex items-center justify-between gap-2">
-                <span className="px-3 py-1 rounded-lg bg-[#121118] text-white font-mono font-extrabold text-xs border border-black">
-                  SERVICE #{service.num}
+                <span className="px-3 py-1 rounded-lg bg-page text-fg font-mono font-extrabold text-xs border border-black">
+                  {fmt(h.serviceBadge, { num: service.num })}
                 </span>
                 <span className="px-3 py-1 rounded-lg bg-white border-2 border-black font-mono font-extrabold text-[11px] uppercase shadow-[2px_2px_0px_#000]">
                   {service.badge}
@@ -64,9 +69,9 @@ export default function ServicesCatalogGrid({
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                 />
-                <div className="absolute bottom-3 right-3">
+                <div className="absolute bottom-3 end-3">
                   <span className="px-3 py-1 rounded-full bg-white text-[#121118] font-mono font-extrabold text-[11px] border-2 border-black shadow-[2px_2px_0px_#000]">
-                    Interactive Lab Inside →
+                    {h.labInside} <span className="inline-block rtl:-scale-x-100">→</span>
                   </span>
                 </div>
               </div>
@@ -117,17 +122,17 @@ export default function ServicesCatalogGrid({
             <div className="pt-4 border-t border-black/20 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
               <SiteLink
                 href={ROUTES.service(service.slug)}
-                className="flex-1 py-3 px-5 rounded-full bg-white hover:bg-[#121118] text-[#121118] hover:text-white font-display font-extrabold text-xs sm:text-sm border-2 border-black shadow-[4px_4px_0px_#000] transition-colors cursor-pointer flex items-center justify-center gap-2"
+                className="flex-1 py-3 px-5 rounded-full bg-white hover:bg-page text-[#121118] hover:text-fg font-display font-extrabold text-xs sm:text-sm border-2 border-black shadow-[4px_4px_0px_#000] transition-colors cursor-pointer flex items-center justify-center gap-2"
               >
-                <span>Explore {service.shortTitle} Page</span>
-                <ArrowRight className="w-4 h-4" />
+                <span>{fmt(h.explorePage, { service: service.shortTitle })}</span>
+                <ArrowRight className="w-4 h-4 rtl:-scale-x-100" />
               </SiteLink>
               <button
                 type="button"
-                onClick={() => handleQuickBookService(service.title)}
-                className="py-3 px-5 rounded-full bg-[#121118] hover:bg-black/85 text-white font-mono font-extrabold text-xs border-2 border-black cursor-pointer"
+                onClick={() => handleQuickBookService(service.id)}
+                className="py-3 px-5 rounded-full bg-page hover:bg-black/85 text-fg font-mono font-extrabold text-xs border-2 border-black cursor-pointer"
               >
-                Quick Quote 🔥
+                {h.quickQuote}
               </button>
             </div>
           </article>

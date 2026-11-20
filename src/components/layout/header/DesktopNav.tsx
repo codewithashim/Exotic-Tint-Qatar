@@ -3,12 +3,13 @@
 import { ChevronDown } from 'lucide-react';
 import SiteLink from '@/components/ui/SiteLink';
 import { ROUTES, type PageKey } from '@/config/routes';
-import { ALL_SERVICES } from '@/features/services';
+import { useI18n } from '@/i18n/I18nProvider';
+import { cn } from '@/lib/utils';
 
 const PILL_BASE =
-  'px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all whitespace-nowrap cursor-pointer';
-const PILL_ACTIVE = 'bg-[#d9f941] text-[#121118] border border-black shadow-[2px_2px_0px_#000]';
-const PILL_IDLE = 'text-slate-200 hover:text-white hover:bg-white/5';
+  'nav-pill relative px-3.5 py-1.5 rounded-full text-[13px] font-semibold transition-colors duration-200 whitespace-nowrap cursor-pointer';
+const PILL_ACTIVE = 'bg-[#d9f941] text-[#121118]';
+const PILL_IDLE = 'text-fg-dim hover:text-fg hover:bg-fg/[0.06]';
 
 interface DesktopNavProps {
   activePage: PageKey;
@@ -17,119 +18,85 @@ interface DesktopNavProps {
   onOpenMegaMenu: () => void;
   /** Called when one of the page links is followed (closes menus). */
   onNavigate: () => void;
-  onOpenReviews: () => void;
 }
 
-function NavPill({
+function NavLink({
   label,
-  active,
   href,
-  onClick,
+  active,
+  onNavigate,
 }: {
   label: string;
-  active?: boolean;
-  /** Page link (crawlable). Omit for in-page actions. */
-  href?: string;
-  onClick: () => void;
+  href: string;
+  active: boolean;
+  onNavigate: () => void;
 }) {
-  const className = `${PILL_BASE} ${active ? PILL_ACTIVE : PILL_IDLE}`;
-  if (href) {
-    return (
-      <SiteLink
-        href={href}
-        onNavigate={onClick}
-        className={className}
-        aria-current={active ? 'page' : undefined}
-      >
-        {label}
-      </SiteLink>
-    );
-  }
   return (
-    <button type="button" onClick={onClick} className={className}>
+    <SiteLink
+      href={href}
+      onNavigate={onNavigate}
+      aria-current={active ? 'page' : undefined}
+      className={cn(PILL_BASE, active ? PILL_ACTIVE : PILL_IDLE)}
+    >
       {label}
-    </button>
+    </SiteLink>
   );
 }
 
-/** Segmented pill navigation dock with the Services mega-menu trigger (lg+). */
+/** Minimal glass navigation with the Services mega-menu trigger (lg+). */
 export default function DesktopNav({
   activePage,
   megaMenuOpen,
   onToggleMegaMenu,
   onOpenMegaMenu,
   onNavigate,
-  onOpenReviews,
 }: DesktopNavProps) {
-  const servicesHighlighted = megaMenuOpen || activePage === 'services';
+  const { t } = useI18n();
+  const servicesActive = activePage === 'services';
 
   return (
     <nav
-      aria-label="Primary Navigation"
-      className="hidden lg:flex items-center gap-1 p-1.5 rounded-full bg-[#1a1922] border-2 border-black shadow-[4px_4px_0px_#000]"
+      aria-label={t.nav.primaryLabel}
+      className="hidden lg:flex items-center gap-0.5 p-1 rounded-full bg-fg/[0.04] border border-fg/10 backdrop-blur-md"
     >
-      <NavPill label="Home" href={ROUTES.home} active={activePage === 'home'} onClick={onNavigate} />
-      <NavPill label="About" href={ROUTES.about} active={activePage === 'about'} onClick={onNavigate} />
+      <NavLink label={t.nav.home} href={ROUTES.home} active={activePage === 'home'} onNavigate={onNavigate} />
+      <NavLink label={t.nav.about} href={ROUTES.about} active={activePage === 'about'} onNavigate={onNavigate} />
 
-      {/* Services hub button + mega menu toggle */}
-      <div className="relative" onMouseEnter={onOpenMegaMenu}>
-        <div
-          className={`inline-flex items-center rounded-full transition-all ${
-            servicesHighlighted
-              ? 'bg-[#f27438] text-[#121118] border border-black font-extrabold shadow-[2px_2px_0px_#000]'
-              : 'text-slate-200 hover:text-white hover:bg-white/5 font-extrabold'
-          }`}
+      {/* Services link + mega-menu toggle */}
+      <div
+        onMouseEnter={onOpenMegaMenu}
+        className={cn(
+          'inline-flex items-center rounded-full transition-colors duration-200',
+          servicesActive ? PILL_ACTIVE : megaMenuOpen ? 'bg-fg/[0.08] text-fg' : PILL_IDLE
+        )}
+      >
+        <SiteLink
+          href={ROUTES.services}
+          onNavigate={onNavigate}
+          aria-current={servicesActive ? 'page' : undefined}
+          className="ps-3.5 pe-1 py-1.5 text-[13px] font-semibold whitespace-nowrap cursor-pointer"
         >
-          <SiteLink
-            href={ROUTES.services}
-            onNavigate={onNavigate}
-            aria-current={activePage === 'services' ? 'page' : undefined}
-            className="pl-3.5 pr-1.5 py-1.5 text-xs whitespace-nowrap cursor-pointer flex items-center gap-1.5"
-          >
-            <span>Service</span>
-            <span
-              className={`px-1.5 py-0.2 rounded-full font-mono text-[10px] font-extrabold border ${
-                servicesHighlighted
-                  ? 'bg-white text-[#121118] border-black'
-                  : 'bg-[#121118] text-[#d9f941] border-white/15'
-              }`}
-            >
-              {String(ALL_SERVICES.length).padStart(2, '0')}
-            </span>
-          </SiteLink>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onToggleMegaMenu();
-            }}
-            aria-label="Toggle Services Mega Menu"
-            aria-expanded={megaMenuOpen}
-            className="pr-3 pl-1 py-1.5 cursor-pointer flex items-center"
-          >
-            <ChevronDown
-              className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                megaMenuOpen ? 'rotate-180' : ''
-              }`}
-            />
-          </button>
-        </div>
+          {t.nav.services}
+        </SiteLink>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleMegaMenu();
+          }}
+          aria-label={t.nav.toggleMegaMenu}
+          aria-expanded={megaMenuOpen}
+          className="pe-2.5 ps-0.5 py-1.5 cursor-pointer flex items-center"
+        >
+          <ChevronDown
+            className={cn('w-3.5 h-3.5 transition-transform duration-300', megaMenuOpen && 'rotate-180')}
+          />
+        </button>
       </div>
 
-      <NavPill
-        label="Gallery"
-        href={ROUTES.gallery}
-        active={activePage === 'gallery'}
-        onClick={onNavigate}
-      />
-      <NavPill label="Reviews" onClick={onOpenReviews} />
-      <NavPill label="Blogs" href={ROUTES.blogs} active={activePage === 'blogs'} onClick={onNavigate} />
-      <NavPill
-        label="Contact"
-        href={ROUTES.contact}
-        active={activePage === 'contact'}
-        onClick={onNavigate}
-      />
+      <NavLink label={t.nav.gallery} href={ROUTES.gallery} active={activePage === 'gallery'} onNavigate={onNavigate} />
+      <NavLink label={t.nav.blogs} href={ROUTES.blogs} active={activePage === 'blogs'} onNavigate={onNavigate} />
+      <NavLink label={t.nav.contact} href={ROUTES.contact} active={activePage === 'contact'} onNavigate={onNavigate} />
     </nav>
   );
 }

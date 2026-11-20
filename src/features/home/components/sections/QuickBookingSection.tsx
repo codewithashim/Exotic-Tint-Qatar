@@ -2,15 +2,16 @@
 
 import { useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
-import { ALL_SERVICES } from '@/features/services';
+import { useServiceTitle, useServices } from '@/features/services';
 import {
   BookingAreaOptions,
   createTicketNumber,
   useBookingSelection,
-  validateContactDetails,
+  useContactValidation,
 } from '@/features/booking';
-import { HAPPY_CLIENTS_DATA } from '@/features/home/data/testimonials';
+import { getTestimonials } from '@/features/home/data/testimonials';
 import { SITE_CONFIG } from '@/config/site';
+import { useI18n } from '@/i18n/I18nProvider';
 
 interface BookingResult {
   ticketNo: string;
@@ -33,10 +34,16 @@ export default function QuickBookingSection() {
   const [formError, setFormError] = useState('');
   const [bookingResult, setBookingResult] = useState<BookingResult | null>(null);
   const [reviewIndex, setReviewIndex] = useState(0);
-  const activeReview = HAPPY_CLIENTS_DATA[reviewIndex];
+  const { t, fmt, locale, area } = useI18n();
+  const b = t.home.booking;
+  const services = useServices();
+  const serviceTitle = useServiceTitle();
+  const validateContactDetails = useContactValidation();
+  const reviews = getTestimonials(locale);
+  const activeReview = reviews[reviewIndex % reviews.length];
 
   const handleNextReview = () => {
-    setReviewIndex((prev) => (prev + 1) % HAPPY_CLIENTS_DATA.length);
+    setReviewIndex((prev) => (prev + 1) % reviews.length);
   };
 
   const handleBookingSubmit = (e: React.FormEvent) => {
@@ -58,27 +65,27 @@ export default function QuickBookingSection() {
 
   return (
     <section id="booking" className="max-w-6xl mx-auto px-4 sm:px-6 pb-14 sm:pb-24">
-      <div className="rounded-3xl bg-[#f7efe1] text-[#121118] border-2 border-black shadow-[6px_6px_0px_#000] sm:shadow-[8px_8px_0px_#000] overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+      <div
+        data-reveal="scale"
+        className="rounded-3xl bg-[#f7efe1] text-[#121118] border-2 border-black shadow-[6px_6px_0px_#000] sm:shadow-[8px_8px_0px_#000] overflow-hidden grid grid-cols-1 lg:grid-cols-12"
+      >
         <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-between space-y-5">
           <div>
             <span className="inline-block px-3 py-0.5 rounded bg-[#f27438] text-black font-mono font-extrabold text-xs border border-black mb-2">
-              BOOK IN LESS THAN 60 SEC
+              {b.badge}
             </span>
             <h2 className="font-display font-extrabold text-2xl sm:text-4xl leading-[1.08] tracking-tight text-[#121118]">
-              Book Your Window Tinting Service Today &amp; Get a Free Estimate!
+              {b.title}
             </h2>
             <ul className="mt-3 space-y-1.5 text-xs font-semibold text-black/80">
               <li>
-                • <strong>Affordable Flat-Rate Pricing:</strong> No hidden fees—just
-                premium-quality tint and protection.
+                • <strong>{b.point1Strong}</strong> {b.point1}
               </li>
               <li>
-                • <strong>Fast &amp; Easy Online Booking:</strong> Get a quote and schedule
-                your service in minutes!
+                • <strong>{b.point2Strong}</strong> {b.point2}
               </li>
               <li>
-                • <strong>Advanced Tint &amp; Protection Solutions:</strong> Enhance
-                privacy, UV protection, and energy efficiency for homes and offices.
+                • <strong>{b.point3Strong}</strong> {b.point3}
               </li>
             </ul>
           </div>
@@ -87,21 +94,24 @@ export default function QuickBookingSection() {
             <div className="p-5 rounded-2xl bg-[#d9f941] border-2 border-black shadow-[4px_4px_0px_#000] space-y-2">
               <div className="flex items-center gap-2 font-mono font-extrabold text-xs uppercase">
                 <CheckCircle2 className="w-4 h-4" />
-                <span>REQUEST SENT · {bookingResult.ticketNo}</span>
+                <span>{fmt(t.booking.requestSent, { ticket: bookingResult.ticketNo })}</span>
               </div>
               <p className="font-display font-extrabold text-xl">
-                Thank you, {bookingResult.name}!
+                {fmt(t.booking.thankYou, { name: bookingResult.name })}
               </p>
               <p className="text-xs font-semibold text-black/80">
-                Service: {bookingResult.service} · Area: {bookingResult.area} · Phone:{' '}
-                {bookingResult.phone}
+                {fmt(t.booking.summary, {
+                  service: serviceTitle(bookingResult.service),
+                  area: area(bookingResult.area),
+                  phone: bookingResult.phone,
+                })}
               </p>
               <button
                 type="button"
                 onClick={() => setBookingResult(null)}
-                className="mt-2 px-4 py-1.5 rounded-full bg-black text-white text-xs font-bold cursor-pointer"
+                className="mt-2 px-4 py-1.5 rounded-full bg-black text-fg text-xs font-bold cursor-pointer"
               >
-                Send Another Request
+                {t.booking.sendAnother}
               </button>
             </div>
           ) : (
@@ -116,7 +126,7 @@ export default function QuickBookingSection() {
                     htmlFor="ticketName"
                     className="block text-[11px] font-extrabold uppercase tracking-wider text-black/70 mb-1"
                   >
-                    Full Name *
+                    {t.booking.fullName}
                   </label>
                   <input
                     id="ticketName"
@@ -124,7 +134,7 @@ export default function QuickBookingSection() {
                     required
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Your Name"
+                    placeholder={t.booking.namePlaceholder}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-black text-sm font-semibold text-[#121118] placeholder:text-black/40 focus:outline-none focus:ring-2 focus:ring-[#f27438]"
                   />
                 </div>
@@ -133,7 +143,7 @@ export default function QuickBookingSection() {
                     htmlFor="ticketPhone"
                     className="block text-[11px] font-extrabold uppercase tracking-wider text-black/70 mb-1"
                   >
-                    Phone Number *
+                    {t.booking.phone}
                   </label>
                   <input
                     id="ticketPhone"
@@ -142,6 +152,7 @@ export default function QuickBookingSection() {
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+974 31608423"
+                    dir="ltr"
                     className="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-black text-sm font-mono font-bold text-[#121118] placeholder:text-black/40 focus:outline-none focus:ring-2 focus:ring-[#f27438]"
                   />
                 </div>
@@ -153,7 +164,7 @@ export default function QuickBookingSection() {
                     htmlFor="ticketService"
                     className="block text-[11px] font-extrabold uppercase tracking-wider text-black/70 mb-1"
                   >
-                    Select Service *
+                    {t.booking.service}
                   </label>
                   <select
                     id="ticketService"
@@ -161,7 +172,7 @@ export default function QuickBookingSection() {
                     onChange={(e) => setSelectedService(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-black text-sm font-bold text-[#121118] focus:outline-none focus:ring-2 focus:ring-[#f27438]"
                   >
-                    {ALL_SERVICES.map((s) => (
+                    {services.map((s) => (
                       <option key={s.id} value={s.id}>
                         {s.title}
                       </option>
@@ -173,7 +184,7 @@ export default function QuickBookingSection() {
                     htmlFor="ticketArea"
                     className="block text-[11px] font-extrabold uppercase tracking-wider text-black/70 mb-1"
                   >
-                    Service Area *
+                    {t.booking.area}
                   </label>
                   <select
                     id="ticketArea"
@@ -202,18 +213,18 @@ export default function QuickBookingSection() {
           </div>
         </div>
 
-        <div className="lg:col-span-5 p-6 sm:p-10 border-t-2 lg:border-t-0 lg:border-l-2 border-dashed border-black/30 flex flex-col justify-between bg-[#f2e8d5]/60">
+        <div className="lg:col-span-5 p-6 sm:p-10 border-t-2 lg:border-t-0 lg:border-s-2 border-dashed border-black/30 flex flex-col justify-between bg-[#f2e8d5]/60">
           <div className="space-y-3">
             <p className="font-mono text-xs font-bold tracking-widest uppercase text-black/70">
-              FREE ESTIMATE TICKET · +974 31608423
+              {fmt(b.ticketLabel, { phone: '' })}
+              <bdi dir="ltr">{SITE_CONFIG.phone.display}</bdi>
             </p>
             <p className="text-xs font-semibold text-black/85 leading-relaxed">
-              📞 Contact Exotic Tint Qatar today at{' '}
-              <strong className="font-mono">+974 31608423</strong> for expert window tinting
-              Qatar and surface protection services. Whether you need sun control film for
-              your villa or office, frosted, smart or safety film, surface protection, fabric
-              nano coating or premium wallpaper, we’ve got you covered.{' '}
-              <strong>Let us work while you unwind!</strong>
+              {b.contactLead}{' '}
+              <strong className="font-mono" dir="ltr">
+                {SITE_CONFIG.phone.display}
+              </strong>{' '}
+              {b.contactBody} <strong>{b.contactEnd}</strong>
             </p>
           </div>
 
@@ -223,23 +234,24 @@ export default function QuickBookingSection() {
               form="fastBookingForm"
               className="w-full py-3.5 px-6 rounded-full bg-[#f27438] hover:bg-[#ff854d] text-[#121118] font-extrabold text-sm border-2 border-black shadow-[4px_4px_0px_#000] transition-transform active:translate-y-0.5 cursor-pointer"
             >
-              Send Request
+              {t.booking.sendRequest}
             </button>
 
             <button
               type="button"
               onClick={handleNextReview}
-              className="w-full py-3.5 px-6 rounded-full bg-[#121118] hover:bg-black/85 text-white font-extrabold text-sm border-2 border-black shadow-[4px_4px_0px_#f27438] transition-transform active:translate-y-0.5 cursor-pointer"
+              className="w-full py-3.5 px-6 rounded-full bg-page hover:bg-black/85 text-fg font-extrabold text-sm border-2 border-black shadow-[4px_4px_0px_#f27438] transition-transform active:translate-y-0.5 cursor-pointer"
             >
-              Next Happy Client Review ★
+              {b.nextReview}
             </button>
 
             <div className="text-center pt-1">
               <a
                 href={SITE_CONFIG.phone.href}
-                className="inline-block text-xs font-extrabold text-[#121118] underline underline-offset-4 hover:text-[#f27438] font-mono"
+                className="inline-block text-xs font-extrabold text-[#121118] underline underline-offset-4 hover:text-tangerine font-mono"
               >
-                Call Us! +974 31608423 →
+                {t.common.callUs} <bdi dir="ltr">{SITE_CONFIG.phone.display}</bdi>{' '}
+                <span className="inline-block rtl:-scale-x-100">→</span>
               </a>
             </div>
           </div>

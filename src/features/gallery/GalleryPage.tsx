@@ -3,10 +3,11 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { Search } from 'lucide-react';
 import {
-  GALLERY_ITEMS,
   GALLERY_FILTER_TAGS,
-  GalleryItem,
+  getGalleryItems,
+  type GalleryItem,
 } from '@/features/gallery/data/gallery-data';
+import { useI18n } from '@/i18n/I18nProvider';
 import GallerySubHeader from './components/sections/GallerySubHeader';
 import GallerySpotlightHero from './components/sections/GallerySpotlightHero';
 import GalleryCommandBar from './components/sections/GalleryCommandBar';
@@ -20,6 +21,7 @@ const LOAD_MORE_STEP = 6;
 
 /** Work gallery: before/after lab, filterable portfolio grid and lightbox. */
 export default function GalleryPage() {
+  const GALLERY_ITEMS = getGalleryItems(useI18n().locale);
   // Filter, Sort & Search States
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
   const [activeTag, setActiveTag] = useState<string>('All');
@@ -132,7 +134,7 @@ export default function GalleryPage() {
       );
     }
     return base;
-  }, [categoryFilter, activeTag, searchQuery, sortMode, savedIds]);
+  }, [GALLERY_ITEMS, categoryFilter, activeTag, searchQuery, sortMode, savedIds]);
 
   // Compute Tag Counts for User-Friendly Pills
   const tagCounts = useMemo(() => {
@@ -143,7 +145,7 @@ export default function GalleryPage() {
       ).length;
     });
     return counts;
-  }, []);
+  }, [GALLERY_ITEMS]);
 
   // Reset pagination when filters change
   useEffect(() => {
@@ -222,7 +224,7 @@ export default function GalleryPage() {
     categoryFilter !== 'all' || activeTag !== 'All' || searchQuery.trim() !== '';
 
   return (
-    <div className="min-h-screen text-[#f4f4f6] pb-24">
+    <div className="min-h-screen text-fg pb-24">
       <GallerySubHeader copiedShareUrl={copiedShareUrl} handleCopyShareUrl={handleCopyShareUrl} />
 
       <GallerySpotlightHero

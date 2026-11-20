@@ -9,7 +9,8 @@ import AboutWhyChooseSection from './components/sections/AboutWhyChooseSection';
 import AboutZonesSection from './components/sections/AboutZonesSection';
 import AboutBookingTicket from './components/sections/AboutBookingTicket';
 import { useBookingSelection } from '@/features/booking';
-import { ZONE_DISPATCH_DETAILS } from '@/features/about/data/about-data';
+import { getZoneDispatchDetails } from '@/features/about/data/about-data';
+import { useI18n } from '@/i18n/I18nProvider';
 
 /** About page: story, heat lab, promises, dispatch zones and a consultation ticket. */
 export default function AboutPage() {
@@ -17,7 +18,8 @@ export default function AboutPage() {
   const [activeZone, setActiveZone] = useState(booking.area);
   const [selectedService, setSelectedService] = useState(booking.service);
 
-  const zoneInfo = ZONE_DISPATCH_DETAILS[activeZone] || ZONE_DISPATCH_DETAILS['Lusail'];
+  const zones = getZoneDispatchDetails(useI18n().locale);
+  const zoneInfo = zones[activeZone] || zones['Lusail'];
 
   return (
     <div className="space-y-14 sm:space-y-20 pb-12">

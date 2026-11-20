@@ -8,6 +8,7 @@ import { ASSETS } from '@/config/assets';
 import { getActiveServiceSlug } from '@/config/routes';
 import { SITE_CONFIG, whatsappLink } from '@/config/site';
 import { getServiceBySlug } from '@/features/services/data/services-data';
+import { useI18n } from '@/i18n/I18nProvider';
 
 const WHATSAPP_GREEN = '#25D366';
 
@@ -23,26 +24,17 @@ interface WhatsAppChatProps {
 export default function WhatsAppChat({ open, onOpenChange }: WhatsAppChatProps) {
   const pathname = usePathname();
   const panelRef = useRef<HTMLDivElement>(null);
-  const service = getServiceBySlug(getActiveServiceSlug(pathname) ?? '');
-
+  const { t, fmt, locale } = useI18n();
+  const service = getServiceBySlug(getActiveServiceSlug(pathname) ?? '', locale);
   const quickMessages = [
     service
       ? {
-          label: `Get a quote for ${service.title}`,
-          text: `Hello Exotic Tint Qatar, I'd like a quote for ${service.title}.`,
+          label: fmt(t.chat.quoteFor, { service: service.title }),
+          text: fmt(t.chat.quoteForMessage, { service: service.title }),
         }
-      : {
-          label: 'Get a free quote',
-          text: "Hello Exotic Tint Qatar, I'd like a free quote.",
-        },
-    {
-      label: 'Book a free site visit',
-      text: "Hello Exotic Tint Qatar, I'd like to book a free site visit.",
-    },
-    {
-      label: 'Ask a question',
-      text: 'Hello Exotic Tint Qatar, I have a question about your services.',
-    },
+      : { label: t.chat.freeQuote, text: t.chat.freeQuoteMessage },
+    { label: t.chat.siteVisit, text: t.chat.siteVisitMessage },
+    { label: t.chat.question, text: t.chat.questionMessage },
   ];
 
   // Close on Escape and on clicks outside the panel / launchers.
@@ -74,8 +66,8 @@ export default function WhatsAppChat({ open, onOpenChange }: WhatsAppChatProps) 
           ref={panelRef}
           id="whatsapp-chat-panel"
           role="dialog"
-          aria-label="Chat with Exotic Tint Qatar on WhatsApp"
-          className="fixed z-50 right-3 left-3 md:left-auto md:right-6 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-24 md:w-[360px] rounded-3xl overflow-hidden border-2 border-black shadow-[6px_6px_0px_#000] bg-[#f7efe1] text-[#121118]"
+          aria-label={t.chat.dialogLabel}
+          className="chat-panel fixed z-50 end-3 start-3 md:start-auto md:end-6 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-24 md:w-[360px] rounded-3xl overflow-hidden border-2 border-black shadow-[6px_6px_0px_#000] bg-[#f7efe1] text-[#121118]"
         >
           {/* Header */}
           <div className="flex items-center gap-3 px-4 py-3 text-white" style={{ backgroundColor: '#075E54' }}>
@@ -85,15 +77,15 @@ export default function WhatsAppChat({ open, onOpenChange }: WhatsAppChatProps) 
             </div>
             <div className="min-w-0 flex-1">
               <p className="font-display font-extrabold text-sm leading-tight">{SITE_CONFIG.name}</p>
-              <p className="text-[11px] text-white/80">
-                {SITE_CONFIG.hours.days} · {SITE_CONFIG.hours.label}
+              <p className="text-[11px] text-fg/80">
+                {t.common.daysLabel} · {t.common.hoursLabel}
               </p>
             </div>
             <button
               type="button"
               onClick={() => onOpenChange(false)}
-              aria-label="Close WhatsApp chat"
-              className="w-8 h-8 rounded-full hover:bg-white/15 flex items-center justify-center cursor-pointer"
+              aria-label={t.chat.closeLabel}
+              className="w-8 h-8 rounded-full hover:bg-fg/15 flex items-center justify-center cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -101,8 +93,8 @@ export default function WhatsAppChat({ open, onOpenChange }: WhatsAppChatProps) 
 
           {/* Body */}
           <div className="p-4 space-y-3">
-            <div className="inline-block max-w-[85%] rounded-2xl rounded-tl-sm bg-white border border-black/10 px-3.5 py-2.5 text-sm shadow-sm">
-              Hi there 👋 How can we help? Pick a topic below to start a WhatsApp chat with our team.
+            <div className="inline-block max-w-[85%] rounded-2xl rounded-ss-sm bg-white border border-black/10 px-3.5 py-2.5 text-sm shadow-sm">
+              {t.chat.greeting}
             </div>
 
             <ul className="space-y-2">
@@ -115,7 +107,7 @@ export default function WhatsAppChat({ open, onOpenChange }: WhatsAppChatProps) 
                     className="flex items-center justify-between gap-2 w-full px-3.5 py-2.5 rounded-2xl bg-white hover:bg-[#dcf8c6] border-2 border-black font-display font-extrabold text-sm transition-colors"
                   >
                     <span>{m.label}</span>
-                    <ArrowUpRight className="w-4 h-4 shrink-0" />
+                    <ArrowUpRight className="w-4 h-4 shrink-0 rtl:-scale-x-100" />
                   </a>
                 </li>
               ))}
@@ -129,10 +121,10 @@ export default function WhatsAppChat({ open, onOpenChange }: WhatsAppChatProps) 
               style={{ backgroundColor: WHATSAPP_GREEN }}
             >
               <WhatsAppIcon className="w-5 h-5" />
-              <span>Open WhatsApp Chat</span>
+              <span>{t.chat.openChat}</span>
             </a>
             <p className="text-[11px] text-center text-black/60 font-mono">
-              WhatsApp {SITE_CONFIG.phone.display}
+              {t.tabBar.whatsapp} <bdi dir="ltr">{SITE_CONFIG.phone.display}</bdi>
             </p>
           </div>
         </div>
@@ -143,10 +135,10 @@ export default function WhatsAppChat({ open, onOpenChange }: WhatsAppChatProps) 
         type="button"
         data-whatsapp-launcher
         onClick={() => onOpenChange(!open)}
-        aria-label={open ? 'Close WhatsApp chat' : 'Chat with us on WhatsApp'}
+        aria-label={open ? t.chat.closeLabel : t.chat.openLabel}
         aria-expanded={open}
         aria-controls="whatsapp-chat-panel"
-        className="hidden md:flex fixed z-50 right-6 bottom-6 w-14 h-14 rounded-full items-center justify-center text-white border-2 border-black shadow-[4px_4px_0px_#000] hover:-translate-y-0.5 transition-transform cursor-pointer"
+        className="hidden md:flex fixed z-50 end-6 bottom-6 w-14 h-14 rounded-full items-center justify-center text-white border-2 border-black shadow-[4px_4px_0px_#000] hover:-translate-y-0.5 transition-transform cursor-pointer"
         style={{ backgroundColor: WHATSAPP_GREEN }}
       >
         {open ? <X className="w-6 h-6" /> : <WhatsAppIcon className="w-7 h-7" />}

@@ -1,74 +1,63 @@
 'use client';
 
-import { Menu, Phone, X } from 'lucide-react';
+import { ArrowUpRight, Menu, Phone, X } from 'lucide-react';
 import { SITE_CONFIG } from '@/config/site';
+import { useI18n } from '@/i18n/I18nProvider';
+import LanguageSwitcher from './LanguageSwitcher';
+import ThemeToggle from './ThemeToggle';
 
 interface HeaderActionsProps {
-  isArabic: boolean;
-  onToggleLanguage: () => void;
   onBookNow: () => void;
   mobileMenuOpen: boolean;
   onToggleMobileMenu: () => void;
 }
 
-/** Right side of the header: language toggle, call buttons, booking CTA, drawer toggle. */
-export default function HeaderActions({
-  isArabic,
-  onToggleLanguage,
-  onBookNow,
-  mobileMenuOpen,
-  onToggleMobileMenu,
-}: HeaderActionsProps) {
-  return (
-    <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-      <button
-        type="button"
-        onClick={onToggleLanguage}
-        aria-label="Toggle language"
-        className="px-2.5 py-2 rounded-xl border-2 border-black bg-[#1a1922] hover:border-[#d9f941] text-[11px] font-mono font-extrabold text-white shadow-[2px_2px_0px_#000] flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
-      >
-        <span>{isArabic ? 'AR ▼' : 'EN ▼'}</span>
-      </button>
+/**
+ * End side of the header, kept deliberately small: language + theme toggles and one primary CTA.
+ * The phone number lives in the utility strip (md+) and as an icon button on phones.
+ */
+export default function HeaderActions({ onBookNow, mobileMenuOpen, onToggleMobileMenu }: HeaderActionsProps) {
+  const { t } = useI18n();
 
-      {/* Compact call icon (< md) */}
+  return (
+    <div className="flex items-center gap-2 shrink-0">
+      <LanguageSwitcher />
+      <ThemeToggle />
+
+      {/* Call icon (phones only — md+ shows the number in the utility strip) */}
       <a
         href={SITE_CONFIG.phone.href}
-        aria-label={`Call ${SITE_CONFIG.phone.display}`}
-        className="md:hidden w-9 h-9 rounded-xl bg-[#d9f941] text-[#121118] border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center shrink-0"
+        aria-label={`${t.common.callUs} ${SITE_CONFIG.phone.display}`}
+        className="md:hidden w-9 h-9 rounded-full bg-fg/[0.06] border border-fg/10 text-lime flex items-center justify-center shrink-0 hover:bg-fg/10 transition-colors"
       >
         <Phone className="w-4 h-4" />
       </a>
 
-      {/* Phone pill (md+) */}
-      <a
-        href={SITE_CONFIG.phone.href}
-        className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1a1922] hover:bg-[#d9f941] text-white hover:text-[#121118] font-mono font-extrabold text-xs border-2 border-black shadow-[3px_3px_0px_#000] transition-colors tabular-nums whitespace-nowrap"
-      >
-        <Phone className="w-3.5 h-3.5 text-[#d9f941] group-hover:text-black" />
-        <span>{SITE_CONFIG.phone.display}</span>
-      </a>
-
+      {/* Single primary CTA */}
       <button
         type="button"
         onClick={onBookNow}
-        className="hidden sm:inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-xl bg-[#f27438] hover:bg-[#d9f941] text-[#121118] font-display font-extrabold text-xs border-2 border-black shadow-[3px_3px_0px_#000] hover:-translate-y-0.5 transition-all cursor-pointer whitespace-nowrap"
+        className="group hidden sm:inline-flex items-center gap-1.5 ps-4 pe-3 py-2 rounded-full bg-[#f27438] hover:bg-[#d9f941] text-[#121118] font-display font-extrabold text-[13px] shadow-[0_6px_20px_-6px_rgba(242,116,56,0.7)] hover:shadow-[0_6px_20px_-6px_rgba(217,249,65,0.7)] transition-all duration-300 cursor-pointer whitespace-nowrap"
       >
-        <span>Book in 60s</span>
-        <span>🔥</span>
+        <span>{t.common.bookIn60Short}</span>
+        <span className="w-5 h-5 rounded-full bg-black/10 flex items-center justify-center transition-transform duration-300 group-hover:-rotate-45 rtl:group-hover:rotate-45">
+          <ArrowUpRight className="w-3.5 h-3.5 rtl:-scale-x-100" />
+        </span>
       </button>
 
       {/* Drawer toggle (< lg) */}
       <button
         type="button"
         onClick={onToggleMobileMenu}
-        aria-label="Toggle Navigation Menu"
+        aria-label={t.nav.toggleMobileMenu}
         aria-expanded={mobileMenuOpen}
-        className={`lg:hidden inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl border-2 border-black shadow-[2px_2px_0px_#000] font-mono font-extrabold text-xs transition-colors cursor-pointer ${
-          mobileMenuOpen ? 'bg-[#d9f941] text-[#121118]' : 'bg-[#1a1922] text-white hover:border-[#d9f941]'
+        className={`lg:hidden w-9 h-9 rounded-full flex items-center justify-center border transition-colors cursor-pointer ${
+          mobileMenuOpen
+            ? 'bg-[#d9f941] text-[#121118] border-[#d9f941]'
+            : 'bg-fg/[0.06] text-fg border-fg/10 hover:bg-fg/10'
         }`}
       >
         {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
-        <span className="hidden xs:inline sm:inline">{mobileMenuOpen ? 'Close' : 'Menu'}</span>
       </button>
     </div>
   );

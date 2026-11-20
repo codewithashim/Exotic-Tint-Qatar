@@ -1,32 +1,59 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { BrandLogo, BrandWordmark } from '@/components/ui/BrandLockup';
 import SiteLink from '@/components/ui/SiteLink';
 import { HOME_SECTIONS, PRIMARY_NAV, ROUTES, getActivePage, type PageKey } from '@/config/routes';
-import { SITE_CONFIG } from '@/config/site';
 import { useBookingSelection } from '@/features/booking';
+import { useI18n } from '@/i18n/I18nProvider';
 import { useSiteNavigation } from '@/hooks/use-site-navigation';
+import { MOTION_QUERIES, ScrollTrigger, gsap, useGSAP } from '@/lib/gsap';
 import DesktopNav from './DesktopNav';
 import HeaderActions from './HeaderActions';
 import HeaderUtilityBar from './HeaderUtilityBar';
 import MobileNavDrawer from './MobileNavDrawer';
 import ServicesMegaMenu from './ServicesMegaMenu';
 
-interface SiteHeaderProps {
-  isArabic: boolean;
-  onToggleLanguage: () => void;
-}
-
-/** Sticky site header: utility strip, brand, desktop nav + mega menu, mobile drawer. */
-export default function SiteHeader({ isArabic, onToggleLanguage }: SiteHeaderProps) {
+/**
+ * Sticky site header: utility strip, brand, desktop nav + mega menu, mobile drawer.
+ *
+ * Scroll-linked compaction: after ~80px the whole header slides up by the utility strip's height
+ * (transform only — no height animation) and gains a stronger glass/blur treatment.
+ */
+export default function SiteHeader() {
   const pathname = usePathname();
   const activePage = getActivePage(pathname);
   const nav = useSiteNavigation();
+  const { t, locale } = useI18n();
   const { setService, setArea } = useBookingSelection();
   const [megaMenuOpen, setMegaMenuOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+  const utilityRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      const header = headerRef.current;
+      if (!header) return;
+      const mm = gsap.matchMedia();
+      mm.add(MOTION_QUERIES, (ctx) => {
+        const { reduce } = ctx.conditions as { reduce: boolean };
+        const trigger = ScrollTrigger.create({
+          start: 80,
+          end: 'max',
+          onToggle: ({ isActive }) => {
+            header.classList.toggle('is-scrolled', isActive);
+            const offset = isActive ? -(utilityRef.current?.offsetHeight ?? 0) : 0;
+            gsap.to(header, { y: offset, duration: reduce ? 0 : 0.45, ease: 'power3.out' });
+          },
+        });
+        return () => trigger.kill();
+      });
+      return () => mm.revert();
+    },
+    { scope: headerRef, dependencies: [locale] }
+  );
 
   const closeMenus = () => {
     setMegaMenuOpen(false);
@@ -49,22 +76,28 @@ export default function SiteHeader({ isArabic, onToggleLanguage }: SiteHeaderPro
 
   return (
     <header
+      ref={headerRef}
       onMouseLeave={() => setMegaMenuOpen(false)}
-      className="sticky top-0 z-50 bg-[#121118]/95 backdrop-blur-xl border-b-2 border-black shadow-[0_6px_24px_rgba(0,0,0,0.65)]"
+      className="site-header sticky top-0 z-50 bg-page/80 backdrop-blur-xl border-b border-fg/[0.08] will-change-transform"
     >
-      <HeaderUtilityBar />
+      <div ref={utilityRef}>
+        <HeaderUtilityBar />
+      </div>
 
-      <div className="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-4">
+      <div className="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-3 sm:gap-6">
         <SiteLink
           href={ROUTES.home}
           onNavigate={closeMenus}
-          className="flex items-center gap-2.5 sm:gap-3 shrink-0 group cursor-pointer text-left"
+          className="flex items-center gap-2.5 sm:gap-3 shrink-0 group cursor-pointer text-start"
         >
-          <BrandLogo className="w-11 h-11 sm:w-12 sm:h-12 group-hover:-translate-y-0.5 transition-transform" />
-          <div className="min-w-0">
-            <BrandWordmark className="font-display font-extrabold text-sm sm:text-lg leading-none tracking-tight text-white block" />
-            <span className="font-mono text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400 block mt-0.5 truncate">
-              {SITE_CONFIG.tagline}
+          <BrandLogo
+            alt={t.common.logoAlt}
+            className="w-10 h-10 group-hover:rotate-[-6deg] transition-transform duration-300"
+          />
+          <div className="min-w-0 hidden min-[380px]:block">
+            <BrandWordmark className="font-display font-extrabold text-[15px] sm:text-lg leading-none tracking-tight text-fg block" />
+            <span className="text-[10px] sm:text-[11px] font-medium text-fg-muted block mt-1 truncate max-w-[10rem] xl:max-w-none">
+              {t.common.brandTagline}
             </span>
           </div>
         </SiteLink>
@@ -75,12 +108,9 @@ export default function SiteHeader({ isArabic, onToggleLanguage }: SiteHeaderPro
           onOpenMegaMenu={() => setMegaMenuOpen(true)}
           onToggleMegaMenu={() => setMegaMenuOpen((prev) => !prev)}
           onNavigate={closeMenus}
-          onOpenReviews={closeMenusThen(() => nav.goToHomeSection(HOME_SECTIONS.reviews))}
         />
 
         <HeaderActions
-          isArabic={isArabic}
-          onToggleLanguage={onToggleLanguage}
           onBookNow={() => goToPage('contact')}
           mobileMenuOpen={mobileMenuOpen}
           onToggleMobileMenu={() => setMobileMenuOpen((prev) => !prev)}
@@ -101,9 +131,7 @@ export default function SiteHeader({ isArabic, onToggleLanguage }: SiteHeaderPro
         />
       )}
 
-      {mobileMenuOpen && (
-        <MobileNavDrawer activePage={activePage} onNavigate={closeMenus} />
-      )}
+      {mobileMenuOpen && <MobileNavDrawer activePage={activePage} onNavigate={closeMenus} />}
     </header>
   );
 }
