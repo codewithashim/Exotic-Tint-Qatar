@@ -6,8 +6,11 @@ import {
   SERVICE_CATEGORY_LABELS,
   type ServiceDetail,
 } from '@/features/services/data/services-data';
-import { absoluteAssetUrl, absoluteUrl } from './canonical';
+import { DEFAULT_LOCALE, type Locale } from '@/i18n/config';
+import { getDictionary } from '@/i18n/server';
+import { absoluteAssetUrl } from './canonical';
 import { SEO_CONFIG, getVerifiedSocialProfiles } from './config';
+import { localizedUrl } from './metadata';
 import { toIsoDate } from './text';
 
 /**
@@ -45,13 +48,13 @@ function areaServed(): JsonLdNode[] {
 }
 
 /** The business itself. Rendered once, site-wide. */
-export function localBusinessSchema(): JsonLdNode {
+export function localBusinessSchema(locale: Locale = DEFAULT_LOCALE): JsonLdNode {
   const sameAs = getVerifiedSocialProfiles();
   return {
     '@type': 'LocalBusiness',
     '@id': BUSINESS_ID,
     name: SITE_CONFIG.name,
-    description: SITE_CONFIG.description,
+    description: getDictionary(locale).meta.defaultDescription,
     url: SITE,
     logo: imageObject(ASSETS.brand.logoPng),
     image: absoluteAssetUrl(ASSETS.og.default),
@@ -76,7 +79,7 @@ export function websiteSchema(): JsonLdNode {
     '@id': WEBSITE_ID,
     name: SITE_CONFIG.name,
     url: SITE,
-    inLanguage: SEO_CONFIG.language,
+    inLanguage: ['en', 'ar'],
     publisher: { '@id': BUSINESS_ID },
   };
 }
@@ -86,31 +89,38 @@ export interface BreadcrumbItem {
   path: string;
 }
 
-export function breadcrumbSchema(items: BreadcrumbItem[]): JsonLdNode {
+export function breadcrumbSchema(
+  items: BreadcrumbItem[],
+  locale: Locale = DEFAULT_LOCALE
+): JsonLdNode {
   return {
     '@type': 'BreadcrumbList',
     itemListElement: items.map((item, index) => ({
       '@type': 'ListItem',
       position: index + 1,
       name: item.name,
-      item: absoluteUrl(item.path),
+      item: localizedUrl(item.path, locale),
     })),
   };
 }
 
 /** Standard trail: Home → (section) → (page). */
-export function breadcrumbTrail(...items: BreadcrumbItem[]): BreadcrumbItem[] {
-  return [{ name: 'Home', path: ROUTES.home }, ...items];
+export function breadcrumbTrail(locale: Locale, ...items: BreadcrumbItem[]): BreadcrumbItem[] {
+  return [{ name: getDictionary(locale).meta.home, path: ROUTES.home }, ...items];
 }
 
-export function serviceSchema(service: ServiceDetail): JsonLdNode {
-  const url = absoluteUrl(ROUTES.service(service.slug));
+export function serviceSchema(
+  service: ServiceDetail,
+  locale: Locale = DEFAULT_LOCALE,
+  categoryLabel: string = SERVICE_CATEGORY_LABELS[service.category]
+): JsonLdNode {
+  const url = localizedUrl(ROUTES.service(service.slug), locale);
   return {
     '@type': 'Service',
     '@id': `${url}#service`,
     name: service.title,
     serviceType: service.title,
-    category: SERVICE_CATEGORY_LABELS[service.category],
+    category: categoryLabel,
     description: service.longDescription,
     url,
     image: imageObject(service.image, service.alt),
@@ -119,8 +129,8 @@ export function serviceSchema(service: ServiceDetail): JsonLdNode {
   };
 }
 
-export function blogPostingSchema(post: BlogPost): JsonLdNode {
-  const url = absoluteUrl(ROUTES.blogPost(post.slug));
+export function blogPostingSchema(post: BlogPost, locale: Locale = DEFAULT_LOCALE): JsonLdNode {
+  const url = localizedUrl(ROUTES.blogPost(post.slug), locale);
   const datePublished = toIsoDate(post.publishedAt ?? post.publishDate);
   return {
     '@type': 'BlogPosting',
@@ -132,12 +142,12 @@ export function blogPostingSchema(post: BlogPost): JsonLdNode {
     image: imageObject(post.image, post.alt),
     ...(datePublished ? { datePublished } : {}),
     articleSection: post.category,
-    inLanguage: SEO_CONFIG.language,
+    inLanguage: locale,
     // Articles are credited to an in-house team, not a named person.
     author: { '@type': 'Organization', name: post.author, url: SITE },
     publisher: { '@id': BUSINESS_ID },
     isPartOf: { '@id': WEBSITE_ID },
-    about: { '@id': `${absoluteUrl(ROUTES.service(post.relatedServiceSlug))}#service` },
+    about: { '@id': `${localizedUrl(ROUTES.service(post.relatedServiceSlug), locale)}#service` },
   };
 }
 
@@ -146,14 +156,17 @@ export function collectionPageSchema(input: {
   description: string;
   path: string;
   items: { name: string; path: string }[];
+  locale?: Locale;
 }): JsonLdNode {
-  const url = absoluteUrl(input.path);
+  const locale = input.locale ?? DEFAULT_LOCALE;
+  const url = localizedUrl(input.path, locale);
   return {
     '@type': 'CollectionPage',
     '@id': `${url}#webpage`,
     name: input.name,
     description: input.description,
     url,
+    inLanguage: locale,
     isPartOf: { '@id': WEBSITE_ID },
     about: { '@id': BUSINESS_ID },
     mainEntity: {
@@ -162,7 +175,7 @@ export function collectionPageSchema(input: {
         '@type': 'ListItem',
         position: index + 1,
         name: item.name,
-        url: absoluteUrl(item.path),
+        url: localizedUrl(item.path, locale),
       })),
     },
   };

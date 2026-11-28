@@ -1,4 +1,6 @@
 import { ASSETS } from '@/config/assets';
+import { localized, overlayList } from '@/i18n/localize';
+import { REELS_AR } from './reels-data.ar';
 
 export interface ReelSlide {
   id: string;
@@ -140,3 +142,11 @@ export const REELS_ITEMS: ReelSlide[] = [
     },
   },
 ];
+
+/**
+ * Reels in a language. `serviceTitle` is a booking key (service id) and stays English —
+ * display it through `useServiceTitle()`.
+ */
+export const getReels = localized<ReelSlide[]>(REELS_ITEMS, {
+  ar: (list) => overlayList(list, REELS_AR, (r) => r.id),
+});

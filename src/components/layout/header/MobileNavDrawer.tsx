@@ -5,7 +5,8 @@ import { ArrowRight, ChevronDown } from 'lucide-react';
 import SiteLink from '@/components/ui/SiteLink';
 import { PRIMARY_NAV, ROUTES, type PageKey } from '@/config/routes';
 import { SITE_CONFIG } from '@/config/site';
-import { ALL_SERVICES } from '@/features/services';
+import { useServices } from '@/features/services';
+import { useI18n } from '@/i18n/I18nProvider';
 
 interface MobileNavDrawerProps {
   activePage: PageKey;
@@ -19,13 +20,15 @@ export default function MobileNavDrawer({
   onNavigate,
 }: MobileNavDrawerProps) {
   const [servicesExpanded, setServicesExpanded] = useState(true);
+  const { t, fmt } = useI18n();
+  const services = useServices();
 
   return (
-    <div className="lg:hidden bg-[#1a1922] border-t-2 border-black px-4 sm:px-6 py-4 space-y-3.5 text-xs font-semibold max-h-[calc(100dvh-3.75rem)] overflow-y-auto overscroll-contain">
+    <div className="mobile-drawer lg:hidden bg-surface border-t-2 border-black px-4 sm:px-6 py-4 space-y-3.5 text-xs font-semibold max-h-[calc(100dvh-3.75rem)] overflow-y-auto overscroll-contain">
       {/* Status strip */}
-      <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-[#121118] border border-white/10 font-mono text-[11px]">
-        <span className="text-[#6ee7b7] font-extrabold">● OPEN 8:00 AM – 6:00 PM (7 DAYS)</span>
-        <span className="text-slate-400">Doha · Lusail · The Pearl · Wakra</span>
+      <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-page border border-fg/10 font-mono text-[11px]">
+        <span className="text-mint font-extrabold">● {t.common.open7Days}</span>
+        <span className="text-fg-muted">{t.header.drawerAreas}</span>
       </div>
 
       {/* Primary pages */}
@@ -36,26 +39,26 @@ export default function MobileNavDrawer({
             href={item.href}
             onNavigate={onNavigate}
             aria-current={activePage === item.key ? 'page' : undefined}
-            className={`p-2.5 rounded-xl border-2 text-left font-display font-extrabold transition-colors ${
+            className={`p-2.5 rounded-xl border-2 text-start font-display font-extrabold transition-colors ${
               activePage === item.key
                 ? 'bg-[#d9f941] text-[#121118] border-black shadow-[2px_2px_0px_#000]'
-                : 'bg-[#121118] border-black text-slate-200 hover:border-white/30'
+                : 'bg-page border-black text-fg-soft hover:border-fg/30'
             }`}
           >
-            {String(idx + 1).padStart(2, '0')}. {item.label}
+            {String(idx + 1).padStart(2, '0')}. {t.nav[item.labelKey]}
           </SiteLink>
         ))}
       </div>
 
       {/* Services accordion */}
-      <div className="rounded-2xl bg-[#121118] border-2 border-black p-3.5 space-y-3">
+      <div className="rounded-2xl bg-page border-2 border-black p-3.5 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => setServicesExpanded((prev) => !prev)}
-            className="flex items-center gap-1.5 font-display font-extrabold text-sm text-[#d9f941]"
+            className="flex items-center gap-1.5 font-display font-extrabold text-sm text-lime"
           >
-            <span>Explore All {ALL_SERVICES.length} Service Simulators</span>
+            <span>{fmt(t.header.exploreSimulators, { count: services.length })}</span>
             <ChevronDown
               className={`w-4 h-4 transition-transform ${servicesExpanded ? 'rotate-180' : ''}`}
             />
@@ -65,18 +68,18 @@ export default function MobileNavDrawer({
             onNavigate={onNavigate}
             className="px-2.5 py-1 rounded-lg bg-[#d9f941] text-[#121118] font-mono font-extrabold text-[10px] border border-black"
           >
-            Catalog →
+            {t.header.catalog} <span className="inline-block rtl:-scale-x-100">→</span>
           </SiteLink>
         </div>
 
         {servicesExpanded && (
           <div className="grid grid-cols-1 sm:grid-cols-2 landscape:grid-cols-2 gap-2 pt-1">
-            {ALL_SERVICES.map((s) => (
+            {services.map((s) => (
               <SiteLink
                 key={s.slug}
                 href={ROUTES.service(s.slug)}
                 onNavigate={onNavigate}
-                className={`${s.bgClass} text-[#121118] p-2.5 rounded-xl border-2 border-black shadow-[2px_2px_0px_#000] text-left flex items-center justify-between gap-2`}
+                className={`${s.bgClass} text-[#121118] p-2.5 rounded-xl border-2 border-black shadow-[2px_2px_0px_#000] text-start flex items-center justify-between gap-2`}
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <div className="w-10 h-10 rounded-lg overflow-hidden border border-black bg-[#0d1117] shrink-0">
@@ -97,7 +100,7 @@ export default function MobileNavDrawer({
                     </span>
                   </div>
                 </div>
-                <ArrowRight className="w-4 h-4 shrink-0" />
+                <ArrowRight className="w-4 h-4 shrink-0 rtl:-scale-x-100" />
               </SiteLink>
             ))}
           </div>
@@ -111,13 +114,13 @@ export default function MobileNavDrawer({
           onNavigate={onNavigate}
           className="py-3 px-4 rounded-xl bg-[#f27438] text-[#121118] font-display font-extrabold text-xs border-2 border-black shadow-[3px_3px_0px_#000] text-center"
         >
-          Book In Less Than 60 Sec 🔥
+          {t.common.bookIn60} 🔥
         </SiteLink>
         <a
           href={SITE_CONFIG.phone.href}
           className="py-3 px-4 rounded-xl bg-[#d9f941] text-[#121118] font-mono font-extrabold text-xs border-2 border-black shadow-[3px_3px_0px_#000] text-center"
         >
-          Call Us! {SITE_CONFIG.phone.display} 📞
+          {t.common.callUs} <bdi dir="ltr">{SITE_CONFIG.phone.display}</bdi> 📞
         </a>
       </div>
     </div>

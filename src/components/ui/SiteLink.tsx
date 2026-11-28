@@ -3,9 +3,10 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { ComponentProps } from 'react';
+import { useI18n } from '@/i18n/I18nProvider';
 
 type SiteLinkProps = Omit<ComponentProps<typeof Link>, 'scroll' | 'href' | 'prefetch'> & {
-  /** Internal path, e.g. ROUTES.service(slug). */
+  /** Internal, locale-neutral path, e.g. ROUTES.service(slug). The active locale prefix is added. */
   href: string;
 };
 
@@ -26,10 +27,12 @@ export default function SiteLink({
   onMouseEnter,
   onFocus,
   onTouchStart,
-  href,
+  href: path,
   ...props
 }: SiteLinkProps) {
   const router = useRouter();
+  const { href: localize } = useI18n();
+  const href = localize(path);
   const prefetch = () => router.prefetch(href);
 
   return (

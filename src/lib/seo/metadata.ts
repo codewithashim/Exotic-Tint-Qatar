@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import { ASSET_DIMENSIONS } from '@/config/assets';
+import { DEFAULT_LOCALE, LOCALES, LOCALE_META, localizePath, type Locale } from '@/i18n/config';
+import { getDictionary } from '@/i18n/server';
 import { absoluteAssetUrl, absoluteUrl } from './canonical';
 import { SEO_CONFIG } from './config';
 import { truncateText } from './text';
@@ -24,6 +26,8 @@ export interface PageSeoInput {
   /** Article section/category. */
   section?: string;
   noindex?: boolean;
+  /** Page language. Drives the canonical URL, hreflang alternates and `og:locale`. */
+  locale?: Locale;
 }
 
 const ROBOTS_NOINDEX: Metadata['robots'] = { index: false, follow: false };
@@ -37,10 +41,23 @@ export function resolveRobots(noindex = false): Metadata['robots'] {
   return noindex || SEO_CONFIG.indexingDisabled ? ROBOTS_NOINDEX : ROBOTS_INDEX;
 }
 
-function resolveImage(image: SeoImage | undefined) {
-  const source = image ?? SEO_CONFIG.defaultImage;
+/** Absolute URL of an internal path in a locale (`/gallery`, 'ar' → `https://…/ar/gallery`). */
+export function localizedUrl(path: string, locale: Locale = DEFAULT_LOCALE): string {
+  return absoluteUrl(localizePath(path, locale));
+}
+
+/** `hreflang` alternates for every locale plus `x-default` (English). */
+export function languageAlternates(path: string): Record<string, string> {
+  const languages: Record<string, string> = {};
+  for (const locale of LOCALES) languages[LOCALE_META[locale].hreflang] = localizedUrl(path, locale);
+  languages['x-default'] = localizedUrl(path, DEFAULT_LOCALE);
+  return languages;
+}
+
+function resolveImage(image: SeoImage | undefined, locale: Locale = DEFAULT_LOCALE) {
+  const source = image ?? { ...SEO_CONFIG.defaultImage, alt: getDictionary(locale).meta.ogImageAlt };
   const url = absoluteAssetUrl(source.url);
-  if (!url) return resolveImage(undefined);
+  if (!url) return resolveImage(undefined, locale);
   const dims = source.width && source.height ? source : ASSET_DIMENSIONS[source.url];
   return {
     url,
@@ -55,9 +72,10 @@ function resolveImage(image: SeoImage | undefined) {
  * `openGraph`/`twitter` blocks, so every field is set here instead of relying on inheritance.
  */
 export function buildPageMetadata(input: PageSeoInput): Metadata {
-  const url = absoluteUrl(input.path);
+  const locale = input.locale ?? DEFAULT_LOCALE;
+  const url = localizedUrl(input.path, locale);
   const description = truncateText(input.description, SEO_CONFIG.maxDescriptionLength);
-  const image = resolveImage(input.image);
+  const image = resolveImage(input.image, locale);
   const fitsWithSuffix =
     input.title.length + SEO_CONFIG.titleSuffix.length <= SEO_CONFIG.maxTitleLength;
   const type = input.type ?? 'website';
@@ -65,13 +83,14 @@ export function buildPageMetadata(input: PageSeoInput): Metadata {
   return {
     title: fitsWithSuffix ? input.title : { absolute: input.title },
     description,
-    alternates: { canonical: url },
+    alternates: { canonical: url, languages: languageAlternates(input.path) },
     robots: resolveRobots(input.noindex),
     openGraph: {
       type,
       url,
       siteName: SEO_CONFIG.siteName,
-      locale: SEO_CONFIG.ogLocale,
+      locale: LOCALE_META[locale].ogLocale,
+      alternateLocale: LOCALES.filter((l) => l !== locale).map((l) => LOCALE_META[l].ogLocale),
       title: input.title,
       description,
       images: [image],
@@ -92,6 +111,6 @@ export function buildPageMetadata(input: PageSeoInput): Metadata {
 }
 
 /** Metadata for a slug that does not exist (rendered alongside a 404 response). */
-export function notFoundMetadata(): Metadata {
-  return { title: 'Page not found', robots: ROBOTS_NOINDEX };
+export function notFoundMetadata(locale: Locale = DEFAULT_LOCALE): Metadata {
+  return { title: getDictionary(locale).meta.notFoundTitle, robots: ROBOTS_NOINDEX };
 }

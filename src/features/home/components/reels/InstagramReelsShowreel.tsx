@@ -4,7 +4,9 @@ import React, { useState, useEffect, useRef } from 'react';
 import { ASSETS } from '@/config/assets';
 import { HOME_SECTIONS } from '@/config/routes';
 import { useBookingSelection } from '@/features/booking';
-import { REELS_ITEMS, type ReelSlide } from '@/features/home/data/reels-data';
+import { getReels, type ReelSlide } from '@/features/home/data/reels-data';
+import { useServiceTitle } from '@/features/services';
+import { useI18n } from '@/i18n/I18nProvider';
 import { useSiteNavigation } from '@/hooks/use-site-navigation';
 import ReelFullscreenModal from './ReelFullscreenModal';
 import ReelsHeader from './ReelsHeader';
@@ -25,6 +27,10 @@ import {
 export default function InstagramReelsShowreel() {
   const { openService: onSelectService } = useSiteNavigation();
   const { setService } = useBookingSelection();
+  const { t, fmt, locale, isRTL } = useI18n();
+  const r = t.home.reels;
+  const serviceTitle = useServiceTitle();
+  const REELS_ITEMS = getReels(locale);
   const onQuickBookService = (serviceTitle: string) => {
     setService(serviceTitle);
     document.getElementById(HOME_SECTIONS.booking)?.scrollIntoView({ behavior: 'smooth' });
@@ -117,15 +123,15 @@ export default function InstagramReelsShowreel() {
   return (
     <section
       id="instagram-reels-showreel"
-      className="relative py-12 sm:py-16 overflow-hidden border-b border-white/10"
+      className="relative py-12 sm:py-16 overflow-hidden border-b border-fg/10"
     >
       <ReelsHeader activeIndex={activeIndex} handleSelectIndex={handleSelectIndex} />
 
       {/* FULL-BLEED HORIZONTAL SNAP-SCROLL CAROUSEL WITH PEEK EDGES & ELEVATED CENTER REEL */}
       <div className="relative w-full">
-        {/* Left & Right Subtle Peek Edge Vignettes on Desktop */}
-        <div className="hidden lg:block pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-[#121118] to-transparent z-20" />
-        <div className="hidden lg:block pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-[#121118] to-transparent z-20" />
+        {/* Edge vignettes on desktop (symmetric, so they need no RTL mirroring) */}
+        <div className="hidden lg:block pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-page to-transparent z-20" />
+        <div className="hidden lg:block pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-page to-transparent z-20" />
 
         <div
           ref={trackRef}
@@ -146,7 +152,7 @@ export default function InstagramReelsShowreel() {
                 className={`snap-center shrink-0 relative aspect-[9/16] rounded-[24px] overflow-hidden cursor-pointer select-none transition-all duration-500 ${
                   isActive
                     ? 'w-[285px] sm:w-[320px] md:w-[335px] scale-105 z-10 border-2 border-white/90 shadow-[0_24px_50px_rgba(0,0,0,0.85),0_0_0_3px_#000]'
-                    : 'w-[240px] sm:w-[265px] md:w-[275px] scale-95 opacity-60 hover:opacity-90 hover:scale-[0.98] border-2 border-white/15 shadow-xl'
+                    : 'w-[240px] sm:w-[265px] md:w-[275px] scale-95 opacity-60 hover:opacity-90 hover:scale-[0.98] border-2 border-fg/15 shadow-xl'
                 }`}
               >
                 {/* Reel Visual / Video Canvas */}
@@ -165,17 +171,17 @@ export default function InstagramReelsShowreel() {
                   <div className="absolute inset-0 bg-black/35 group/inactive flex flex-col justify-between p-4 transition-colors hover:bg-black/20">
                     {/* Top subtle badge on hover */}
                     <div className="flex items-center justify-between opacity-0 group-hover/inactive:opacity-100 transition-opacity duration-200">
-                      <span className="px-2.5 py-0.5 rounded-full bg-black/75 text-white font-mono text-[10px] font-bold">
-                        {reel.views} views
+                      <span className="px-2.5 py-0.5 rounded-full bg-black/75 text-fg font-mono text-[10px] font-bold">
+                        {fmt(r.views, { views: reel.views })}
                       </span>
-                      <span className="w-7 h-7 rounded-full bg-black/75 text-white flex items-center justify-center">
+                      <span className="w-7 h-7 rounded-full bg-black/75 text-fg flex items-center justify-center">
                         <Instagram className="w-3.5 h-3.5" />
                       </span>
                     </div>
 
                     {/* Centered Circular White Play Button */}
                     <div className="my-auto mx-auto w-12 h-12 rounded-full bg-white/95 text-[#121118] shadow-lg flex items-center justify-center group-hover/inactive:scale-110 transition-transform">
-                      <Play className="w-5 h-5 fill-current ml-0.5" />
+                      <Play className="w-5 h-5 fill-current ms-0.5 rtl:-scale-x-100" />
                     </div>
 
                     {/* Bottom Caption Snippet on Hover */}
@@ -186,7 +192,7 @@ export default function InstagramReelsShowreel() {
                       >
                         {reel.badgeText}
                       </span>
-                      <p className="font-display font-extrabold text-xs sm:text-sm text-white line-clamp-2 drop-shadow">
+                      <p className="font-display font-extrabold text-xs sm:text-sm text-fg line-clamp-2 drop-shadow">
                         {reel.title}
                       </p>
                     </div>
@@ -216,17 +222,17 @@ export default function InstagramReelsShowreel() {
                           />
                         </div>
                         <div className="min-w-0">
-                          <p className="font-display font-extrabold text-xs sm:text-sm text-white leading-tight truncate drop-shadow">
+                          <p className="font-display font-extrabold text-xs sm:text-sm text-fg leading-tight truncate drop-shadow">
                             Exotic Tint Qatar
                           </p>
-                          <p className="font-mono text-[10px] text-white/80 truncate">
+                          <p className="font-mono text-[10px] text-fg/80 truncate">
                             exotictintqatar
                           </p>
                         </div>
                       </div>
 
-                      <div className="w-8 h-8 rounded-full bg-black/55 backdrop-blur-md border border-white/25 flex items-center justify-center text-white shrink-0">
-                        <Instagram className="w-4 h-4 text-[#f45b9a]" />
+                      <div className="w-8 h-8 rounded-full bg-black/55 backdrop-blur-md border border-fg/25 flex items-center justify-center text-fg shrink-0">
+                        <Instagram className="w-4 h-4 text-pink" />
                       </div>
                     </div>
 
@@ -238,7 +244,7 @@ export default function InstagramReelsShowreel() {
                       >
                         <div className="flex items-center justify-between">
                           <span className="font-mono font-extrabold text-[10px] uppercase bg-[#d9f941] px-2 py-0.5 rounded border border-black">
-                            VERIFIED CLIENT COMMENT
+                            {r.verifiedComment}
                           </span>
                           <button
                             type="button"
@@ -259,8 +265,8 @@ export default function InstagramReelsShowreel() {
 
                     {/* Quality Toast */}
                     {showQualityToast && (
-                      <div className="relative z-20 mx-auto px-3 py-1.5 rounded-full bg-black/85 border border-white/20 text-[11px] font-mono text-[#d9f941]">
-                        ✓ 1080p HD · 60 FPS Doha Studio Feed
+                      <div className="relative z-20 mx-auto px-3 py-1.5 rounded-full bg-black/85 border border-fg/20 text-[11px] font-mono text-lime">
+                        {r.qualityToast}
                       </div>
                     )}
 
@@ -268,17 +274,17 @@ export default function InstagramReelsShowreel() {
                     <div className="relative z-10 space-y-3">
                       <div className="flex items-end justify-between gap-2">
                         {/* Left Caption & Service Quick-Book Tag */}
-                        <div className="space-y-2 flex-1 min-w-0 pr-2">
+                        <div className="space-y-2 flex-1 min-w-0 pe-2">
                           <span
                             className="inline-block px-2.5 py-0.5 rounded-md font-mono font-extrabold text-[10px] text-[#121118] border border-black shadow-[2px_2px_0px_#000]"
                             style={{ backgroundColor: reel.accentColor }}
                           >
                             {reel.badgeText}
                           </span>
-                          <h3 className="font-display font-extrabold text-sm sm:text-base text-white leading-snug drop-shadow">
+                          <h3 className="font-display font-extrabold text-sm sm:text-base text-fg leading-snug drop-shadow">
                             {reel.title}
                           </h3>
-                          <p className="text-[11px] text-white/85 line-clamp-2 leading-relaxed">
+                          <p className="text-[11px] text-fg/85 line-clamp-2 leading-relaxed">
                             {reel.caption}
                           </p>
 
@@ -291,7 +297,7 @@ export default function InstagramReelsShowreel() {
                               }}
                               className="px-3 py-1.5 rounded-lg bg-[#f27438] hover:bg-[#d9f941] text-[#121118] font-display font-extrabold text-[11px] border border-black shadow-[2px_2px_0px_#000] transition-colors cursor-pointer"
                             >
-                              Book in 60s 🔥
+                              {t.common.bookIn60Short} 🔥
                             </button>
                             <button
                               type="button"
@@ -301,7 +307,7 @@ export default function InstagramReelsShowreel() {
                               }}
                               className="px-2.5 py-1.5 rounded-lg bg-white/95 hover:bg-white text-[#121118] font-mono font-extrabold text-[10px] border border-black shadow-[2px_2px_0px_#000] transition-colors cursor-pointer"
                             >
-                              Specs ↗
+                              {r.specs} <span className="inline-block rtl:-scale-x-100">↗</span>
                             </button>
                           </div>
                         </div>
@@ -317,10 +323,10 @@ export default function InstagramReelsShowreel() {
                               className={`w-6 h-6 transition-transform active:scale-125 drop-shadow ${
                                 isLiked
                                   ? 'text-rose-500 fill-rose-500'
-                                  : 'text-white group-hover/like:text-rose-400'
+                                  : 'text-fg group-hover/like:text-rose-400'
                               }`}
                             />
-                            <span className="font-mono font-extrabold text-[11px] text-white drop-shadow">
+                            <span className="font-mono font-extrabold text-[11px] text-fg drop-shadow">
                               {displayLikes}
                             </span>
                           </button>
@@ -333,10 +339,10 @@ export default function InstagramReelsShowreel() {
                                 activeCommentModal === reel.id ? null : reel.id
                               );
                             }}
-                            className="flex flex-col items-center gap-0.5 cursor-pointer hover:text-[#d9f941]"
+                            className="flex flex-col items-center gap-0.5 cursor-pointer hover:text-lime"
                           >
-                            <MessageCircle className="w-6 h-6 text-white drop-shadow" />
-                            <span className="font-mono font-extrabold text-[11px] text-white drop-shadow">
+                            <MessageCircle className="w-6 h-6 text-fg drop-shadow" />
+                            <span className="font-mono font-extrabold text-[11px] text-fg drop-shadow">
                               {reel.comments}
                             </span>
                           </button>
@@ -349,8 +355,8 @@ export default function InstagramReelsShowreel() {
                             }}
                             className="flex flex-col items-center gap-0.5 cursor-pointer"
                           >
-                            <Share2 className="w-5 h-5 text-white drop-shadow" />
-                            <span className="font-mono font-extrabold text-[11px] text-white drop-shadow">
+                            <Share2 className="w-5 h-5 text-fg drop-shadow" />
+                            <span className="font-mono font-extrabold text-[11px] text-fg drop-shadow">
                               {reel.shares}
                             </span>
                           </button>
@@ -366,15 +372,14 @@ export default function InstagramReelsShowreel() {
                         <div
                           onClick={(e) => {
                             const rect = e.currentTarget.getBoundingClientRect();
-                            const clickRatio = Math.max(
-                              0,
-                              Math.min(1, (e.clientX - rect.left) / rect.width)
-                            );
+                            // The bar fills from the inline-start edge (right in Arabic).
+                            const fromStart = isRTL ? rect.right - e.clientX : e.clientX - rect.left;
+                            const clickRatio = Math.max(0, Math.min(1, fromStart / rect.width));
                             setElapsedSec(
                               Math.max(1, Math.round(clickRatio * reel.durationSec))
                             );
                           }}
-                          className="w-full h-1 rounded-full bg-white/30 overflow-hidden cursor-pointer"
+                          className="w-full h-1 rounded-full bg-fg/30 overflow-hidden cursor-pointer"
                         >
                           <div
                             className="h-full bg-rose-500 transition-all duration-300"
@@ -383,35 +388,35 @@ export default function InstagramReelsShowreel() {
                         </div>
 
                         {/* Player Bottom Control Row: Play/Pause, Mute, 00:08/00:45, Settings, Fullscreen */}
-                        <div className="flex items-center justify-between text-white">
+                        <div className="flex items-center justify-between text-fg">
                           <div className="flex items-center gap-2.5">
                             <button
                               type="button"
                               onClick={() => setIsPlaying((prev) => !prev)}
-                              aria-label={isPlaying ? 'Pause' : 'Play'}
-                              className="w-6 h-6 flex items-center justify-center hover:text-[#d9f941] transition-colors cursor-pointer"
+                              aria-label={isPlaying ? r.pause : r.play}
+                              className="w-6 h-6 flex items-center justify-center hover:text-lime transition-colors cursor-pointer"
                             >
                               {isPlaying ? (
                                 <Pause className="w-4 h-4 fill-current" />
                               ) : (
-                                <Play className="w-4 h-4 fill-current" />
+                                <Play className="w-4 h-4 fill-current rtl:-scale-x-100" />
                               )}
                             </button>
 
                             <button
                               type="button"
                               onClick={() => setIsMuted((prev) => !prev)}
-                              aria-label={isMuted ? 'Unmute' : 'Mute'}
-                              className="w-6 h-6 flex items-center justify-center hover:text-[#d9f941] transition-colors cursor-pointer"
+                              aria-label={isMuted ? r.unmute : r.mute}
+                              className="w-6 h-6 flex items-center justify-center hover:text-lime transition-colors cursor-pointer"
                             >
                               {isMuted ? (
                                 <VolumeX className="w-4 h-4" />
                               ) : (
-                                <Volume2 className="w-4 h-4 text-[#d9f941]" />
+                                <Volume2 className="w-4 h-4 text-lime" />
                               )}
                             </button>
 
-                            <span className="font-mono text-[11px] font-semibold tracking-tight text-white/95 tabular-nums">
+                            <span dir="ltr" className="font-mono text-[11px] font-semibold tracking-tight text-fg/95 tabular-nums">
                               {formatTime(elapsedSec)}/{reel.durationFormatted}
                             </span>
                           </div>
@@ -423,16 +428,16 @@ export default function InstagramReelsShowreel() {
                                 setShowQualityToast(true);
                                 setTimeout(() => setShowQualityToast(false), 1800);
                               }}
-                              aria-label="Video Quality"
-                              className="w-6 h-6 flex items-center justify-center hover:text-[#d9f941] transition-colors cursor-pointer"
+                              aria-label={r.quality}
+                              className="w-6 h-6 flex items-center justify-center hover:text-lime transition-colors cursor-pointer"
                             >
                               <Settings className="w-4 h-4" />
                             </button>
                             <button
                               type="button"
                               onClick={() => setFullscreenReel(reel)}
-                              aria-label="Fullscreen"
-                              className="w-6 h-6 flex items-center justify-center hover:text-[#d9f941] transition-colors cursor-pointer"
+                              aria-label={r.fullscreen}
+                              className="w-6 h-6 flex items-center justify-center hover:text-lime transition-colors cursor-pointer"
                             >
                               <Maximize2 className="w-4 h-4" />
                             </button>
@@ -459,11 +464,11 @@ export default function InstagramReelsShowreel() {
                 key={item.id}
                 type="button"
                 onClick={() => handleSelectIndex(idx)}
-                aria-label={`Go to Reel ${item.num}`}
+                aria-label={fmt(r.goTo, { num: item.num })}
                 className={`h-2.5 rounded-full transition-all cursor-pointer border border-black ${
                   isCurrent
                     ? 'w-9 bg-[#d9f941] shadow-[2px_2px_0px_#000]'
-                    : 'w-2.5 bg-white/30 hover:bg-white/60'
+                    : 'w-2.5 bg-fg/30 hover:bg-white/60'
                 }`}
               />
             );
@@ -472,16 +477,17 @@ export default function InstagramReelsShowreel() {
 
         {/* Active Reel Service Conversion Pill */}
         <div className="flex flex-wrap items-center justify-center gap-2.5 text-xs">
-          <span className="font-mono text-slate-400">
-            Playing #{activeReel.num}:{' '}
-            <strong className="text-white">{activeReel.serviceTitle}</strong> ({activeReel.location})
+          <span className="font-mono text-fg-muted">
+            {fmt(r.playing, { num: activeReel.num })}{' '}
+            <strong className="text-fg">{serviceTitle(activeReel.serviceTitle)}</strong> ({activeReel.location})
           </span>
           <button
             type="button"
             onClick={() => onSelectService(activeReel.serviceSlug)}
-            className="px-3.5 py-1.5 rounded-full bg-[#1a1922] hover:bg-[#d9f941] text-[#d9f941] hover:text-[#121118] font-mono font-extrabold text-[11px] border border-[#d9f941]/40 hover:border-black transition-colors cursor-pointer"
+            className="px-3.5 py-1.5 rounded-full bg-surface hover:bg-[#d9f941] text-lime hover:text-[#121118] font-mono font-extrabold text-[11px] border border-[#d9f941]/40 hover:border-black transition-colors cursor-pointer"
           >
-            Open {activeReel.serviceTitle} Simulator →
+            {fmt(r.openSimulator, { service: serviceTitle(activeReel.serviceTitle) })}{' '}
+            <span className="inline-block rtl:-scale-x-100">→</span>
           </button>
         </div>
       </div>

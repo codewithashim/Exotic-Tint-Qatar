@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { ALL_SERVICES, ServiceDetail } from '@/features/services/data/services-data';
+import type { ServiceDetail } from '@/features/services/data/services-data';
+import { useServices } from '@/features/services/hooks';
 
 import ServicesHubSubHeader from './ServicesHubSubHeader';
 import ServicesHubHero from './ServicesHubHero';
@@ -12,6 +13,7 @@ import { DEFAULT_BOOKING_SERVICE } from '@/features/booking';
 import type { ServicesFilterTab } from '@/features/services/data/services-hub-data';
 
 export default function ServicesHubPage() {
+  const ALL_SERVICES = useServices();
   const [selectedServiceTitle, setSelectedServiceTitle] = useState(DEFAULT_BOOKING_SERVICE);
   const [activeTab, setActiveTab] = useState<ServicesFilterTab>('all');
   const [selectedMatcherSlug, setSelectedMatcherSlug] = useState<string>(ALL_SERVICES[0].slug);
@@ -24,8 +26,9 @@ export default function ServicesHubPage() {
   const matchedService =
     ALL_SERVICES.find((s) => s.slug === selectedMatcherSlug) || ALL_SERVICES[0];
 
-  const handleQuickBookService = (serviceTitle: string) => {
-    setSelectedServiceTitle(serviceTitle);
+  /** Receives a service id (booking key), never a translated title. */
+  const handleQuickBookService = (serviceId: string) => {
+    setSelectedServiceTitle(serviceId);
     const el = document.getElementById('services-hub-booking');
     if (el) el.scrollIntoView({ behavior: 'smooth' });
   };

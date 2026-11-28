@@ -2,10 +2,9 @@
 
 import { CheckCircle2, Phone, SlidersHorizontal } from 'lucide-react';
 import { SITE_CONFIG } from '@/config/site';
-import {
-  DEFAULT_SPEC_LABELS,
-  type SimulatorOption,
-} from '@/features/services/data/services-data';
+import type { SimulatorOption } from '@/features/services/data/services-data';
+import { useDefaultSpecLabels } from '@/features/services/hooks';
+import { useI18n } from '@/i18n/I18nProvider';
 import type { ServiceDetail } from '@/features/services/data/services-data';
 
 interface ServiceHeroSimulatorProps {
@@ -22,42 +21,45 @@ export default function ServiceHeroSimulator({
   setSelectedSimIdx,
   activeSim,
 }: ServiceHeroSimulatorProps) {
-  const specLabels = service.specLabels ?? DEFAULT_SPEC_LABELS;
+  const { t, fmt } = useI18n();
+  const d = t.services.detail;
+  const defaultSpecLabels = useDefaultSpecLabels();
+  const specLabels = service.specLabels ?? defaultSpecLabels;
   return (
     <section className="max-w-6xl mx-auto px-4 sm:px-6">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-        {/* Left Column: Service Overview & Benefits */}
-        <div className="lg:col-span-6 space-y-5">
+        {/* Start column: service overview & benefits */}
+        <div className="lg:col-span-6 space-y-5" data-reveal="start">
           <div
-            className={`inline-block -rotate-1 ${service.bgClass} text-[#121118] font-mono font-extrabold text-xs px-3.5 py-1 border-2 border-black shadow-[3px_3px_0px_#000]`}
+            className={`inline-block -rotate-1 rtl:rotate-1 ${service.bgClass} text-[#121118] font-mono font-extrabold text-xs px-3.5 py-1 border-2 border-black shadow-[3px_3px_0px_#000]`}
           >
-            SERVICE #{service.num} · {service.badge}
+            {fmt(d.badge, { num: service.num, badge: service.badge })}
           </div>
 
-          <h1 className="font-display font-extrabold text-3xl sm:text-5xl lg:text-[3.4rem] leading-[1.02] tracking-tight text-white">
+          <h1 className="font-display font-extrabold text-3xl sm:text-5xl lg:text-[3.4rem] leading-[1.02] tracking-tight text-fg">
             {service.seoHeadline}
           </h1>
 
-          <p className="font-display font-extrabold text-base sm:text-xl text-[#f27438] leading-snug">
-            → {service.heroSubheadline}
+          <p className="font-display font-extrabold text-base sm:text-xl text-tangerine leading-snug">
+            <span className="inline-block rtl:-scale-x-100">→</span> {service.heroSubheadline}
           </p>
 
-          <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          <p className="text-xs sm:text-sm text-fg-dim leading-relaxed">
             {service.longDescription}
           </p>
 
           {/* 4 Key Bullet Points */}
-          <div className="p-5 rounded-2xl bg-[#1a1922] border-2 border-black shadow-[4px_4px_0px_#000] space-y-2.5">
-            <p className="font-mono font-extrabold text-xs uppercase text-[#d9f941]">
-              Why Choose Exotic Tint Qatar for {service.title}:
+          <div className="p-5 rounded-2xl bg-surface border-2 border-black shadow-[4px_4px_0px_#000] space-y-2.5">
+            <p className="font-mono font-extrabold text-xs uppercase text-lime">
+              {fmt(d.whyChoose, { service: service.title })}
             </p>
             <ul className="space-y-2">
               {service.benefitsList.map((benefit) => (
                 <li
                   key={benefit}
-                  className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-200"
+                  className="flex items-start gap-2.5 text-xs sm:text-sm text-fg-soft"
                 >
-                  <CheckCircle2 className="w-4 h-4 text-[#6ee7b7] shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-4 h-4 text-mint shrink-0 mt-0.5" />
                   <span>{benefit}</span>
                 </li>
               ))}
@@ -70,34 +72,36 @@ export default function ServiceHeroSimulator({
               href="#service-booking-ticket"
               className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#f27438] text-[#121118] font-extrabold text-sm border-2 border-black shadow-[4px_4px_0px_#000] hover:translate-y-[-2px] transition-transform whitespace-nowrap"
             >
-              <span>Book {service.shortTitle} in 60s</span>
-              <span>🔥</span>
+              <span>{fmt(d.bookService, { service: service.shortTitle })}</span>
+              <span aria-hidden="true">🔥</span>
             </a>
             <a
               href={SITE_CONFIG.phone.href}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#1a1922] text-white font-bold text-sm border border-white/30 hover:border-[#d9f941] transition-colors whitespace-nowrap font-mono"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-surface text-fg font-bold text-sm border border-fg/30 hover:border-[#d9f941] transition-colors whitespace-nowrap font-mono"
             >
-              <Phone className="w-4 h-4 text-[#d9f941]" />
-              <span>Call Us! +974 31608423</span>
+              <Phone className="w-4 h-4 text-lime" />
+              <span>
+                {t.common.callUs} <bdi dir="ltr">{SITE_CONFIG.phone.display}</bdi>
+              </span>
             </a>
           </div>
         </div>
 
-        {/* Right Column: Smart Interactive Film / Protection Simulator */}
-        <div className="lg:col-span-6">
-          <div className="rounded-3xl bg-[#1a1922] border-2 border-black shadow-[8px_8px_0px_#000] p-5 sm:p-7 space-y-5">
-            <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-4">
+        {/* End column: interactive film / protection simulator */}
+        <div className="lg:col-span-6" data-reveal="end">
+          <div className="rounded-3xl bg-surface border-2 border-black shadow-[8px_8px_0px_#000] p-5 sm:p-7 space-y-5">
+            <div className="flex items-center justify-between gap-2 border-b border-fg/10 pb-4">
               <div>
-                <span className="text-[11px] font-mono font-extrabold uppercase text-[#d9f941] flex items-center gap-1.5">
+                <span className="text-[11px] font-mono font-extrabold uppercase text-lime flex items-center gap-1.5">
                   <SlidersHorizontal className="w-3.5 h-3.5" />
-                  <span>Interactive Specification Lab</span>
+                  <span>{d.labEyebrow}</span>
                 </span>
-                <h2 className="font-display font-extrabold text-xl sm:text-2xl text-white mt-0.5">
+                <h2 className="font-display font-extrabold text-xl sm:text-2xl text-fg mt-0.5">
                   {service.simulatorTitle}
                 </h2>
               </div>
               <span className="px-2.5 py-1 rounded-md bg-white text-[#121118] font-mono font-extrabold text-[11px] border-2 border-black shadow-[2px_2px_0px_#000] shrink-0">
-                LIVE SPEC
+                {d.liveSpec}
               </span>
             </div>
 
@@ -111,7 +115,7 @@ export default function ServiceHeroSimulator({
                 className={`w-full h-full object-cover transition-all duration-300 ${activeSim.previewTintOpacity}`}
               />
               {/* Top Floating Spec Pill */}
-              <div className="absolute top-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="absolute top-3 inset-x-3 flex flex-wrap items-center justify-between gap-2">
                 <span className="px-3 py-1 rounded-full bg-white text-[#121118] font-mono font-extrabold text-[11px] border-2 border-black shadow-[2px_2px_0px_#000]">
                   {activeSim.vltOrFinish}
                 </span>
@@ -124,16 +128,16 @@ export default function ServiceHeroSimulator({
 
               {/* Bottom Overlay Info */}
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/95 via-black/70 to-transparent p-4">
-                <p className="font-display font-extrabold text-sm sm:text-base text-white">
+                <p className="font-display font-extrabold text-sm sm:text-base text-fg">
                   {activeSim.label}
                 </p>
-                <p className="text-xs text-slate-300 mt-0.5">{activeSim.bestFor}</p>
+                <p className="text-xs text-fg-dim mt-0.5">{activeSim.bestFor}</p>
               </div>
             </div>
 
             {/* Shade / Option Selector Buttons */}
             <div className="space-y-2">
-              <p className="text-xs font-mono text-slate-400">
+              <p className="text-xs font-mono text-fg-muted">
                 {service.simulatorSubtitle}
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -144,16 +148,17 @@ export default function ServiceHeroSimulator({
                       key={opt.id}
                       type="button"
                       onClick={() => setSelectedSimIdx(idx)}
-                      className={`p-3 rounded-xl border-2 border-black text-left transition-all cursor-pointer ${
+                      aria-pressed={isSelected}
+                      className={`p-3 rounded-xl border-2 border-black text-start transition-all cursor-pointer ${
                         isSelected
                           ? `${service.bgClass} text-[#121118] font-extrabold shadow-[3px_3px_0px_#000]`
-                          : 'bg-[#121118] text-slate-200 hover:bg-white/5'
+                          : 'bg-page text-fg-soft hover:bg-fg/5'
                       }`}
                     >
                       <p className="text-xs font-display font-extrabold truncate">{opt.label}</p>
                       <p
                         className={`text-[11px] font-mono mt-0.5 ${
-                          isSelected ? 'text-black/80 font-bold' : 'text-slate-400'
+                          isSelected ? 'text-black/80 font-bold' : 'text-fg-muted'
                         }`}
                       >
                         {opt.irRejection} · {opt.uvBlock}
@@ -166,27 +171,27 @@ export default function ServiceHeroSimulator({
 
             {/* 4 Live Spec Mini-Meters */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2">
-              <div className="p-2.5 rounded-xl bg-[#121118] border border-white/10 text-center">
-                <p className="text-[10px] font-mono text-slate-400 uppercase">{specLabels[0]}</p>
-                <p className="font-mono font-extrabold text-xs sm:text-sm text-[#f27438] mt-0.5">
+              <div className="p-2.5 rounded-xl bg-page border border-fg/10 text-center">
+                <p className="text-[10px] font-mono text-fg-muted uppercase">{specLabels[0]}</p>
+                <p className="font-mono font-extrabold text-xs sm:text-sm text-tangerine mt-0.5">
                   {activeSim.irRejection}
                 </p>
               </div>
-              <div className="p-2.5 rounded-xl bg-[#121118] border border-white/10 text-center">
-                <p className="text-[10px] font-mono text-slate-400 uppercase">{specLabels[1]}</p>
-                <p className="font-mono font-extrabold text-xs sm:text-sm text-[#d9f941] mt-0.5">
+              <div className="p-2.5 rounded-xl bg-page border border-fg/10 text-center">
+                <p className="text-[10px] font-mono text-fg-muted uppercase">{specLabels[1]}</p>
+                <p className="font-mono font-extrabold text-xs sm:text-sm text-lime mt-0.5">
                   {activeSim.uvBlock}
                 </p>
               </div>
-              <div className="p-2.5 rounded-xl bg-[#121118] border border-white/10 text-center">
-                <p className="text-[10px] font-mono text-slate-400 uppercase">{specLabels[2]}</p>
-                <p className="font-mono font-extrabold text-xs sm:text-sm text-[#6ee7b7] mt-0.5">
+              <div className="p-2.5 rounded-xl bg-page border border-fg/10 text-center">
+                <p className="text-[10px] font-mono text-fg-muted uppercase">{specLabels[2]}</p>
+                <p className="font-mono font-extrabold text-xs sm:text-sm text-mint mt-0.5">
                   {activeSim.glareOrStainReduction}
                 </p>
               </div>
-              <div className="p-2.5 rounded-xl bg-[#121118] border border-white/10 text-center">
-                <p className="text-[10px] font-mono text-slate-400 uppercase">{specLabels[3]}</p>
-                <p className="font-mono font-extrabold text-xs sm:text-sm text-[#a78bfa] mt-0.5">
+              <div className="p-2.5 rounded-xl bg-page border border-fg/10 text-center">
+                <p className="text-[10px] font-mono text-fg-muted uppercase">{specLabels[3]}</p>
+                <p className="font-mono font-extrabold text-xs sm:text-sm text-violet mt-0.5">
                   {activeSim.warranty}
                 </p>
               </div>
@@ -196,7 +201,7 @@ export default function ServiceHeroSimulator({
       </div>
 
       {/* 4 Key Stats Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-10">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-10" data-reveal data-reveal-stagger>
         {service.keyStats.map((stat, idx) => {
           const colors = ['bg-[#f27438]', 'bg-[#d9f941]', 'bg-[#6ee7b7]', 'bg-[#f45b9a]'];
           return (

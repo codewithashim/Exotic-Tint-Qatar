@@ -4,11 +4,13 @@ import React, { useState } from 'react';
 import { Phone } from 'lucide-react';
 import { SITE_CONFIG } from '@/config/site';
 import {
+  BookingAreaOptions,
   DEFAULT_BOOKING_AREA,
   createTicketNumber,
-  validateContactDetails,
+  useContactValidation,
 } from '@/features/booking';
-import { ALL_SERVICES } from '@/features/services/data/services-data';
+import { useServiceTitle, useServices } from '@/features/services/hooks';
+import { useI18n } from '@/i18n/I18nProvider';
 
 interface BookingResult {
   ticketNo: string;
@@ -33,6 +35,11 @@ export default function ServicesHubBookingTicket({
   const [selectedArea, setSelectedArea] = useState(DEFAULT_BOOKING_AREA);
   const [formError, setFormError] = useState('');
   const [bookingResult, setBookingResult] = useState<BookingResult | null>(null);
+  const { t, fmt, area } = useI18n();
+  const h = t.services.hub;
+  const ALL_SERVICES = useServices();
+  const serviceTitle = useServiceTitle();
+  const validateContactDetails = useContactValidation();
 
   const handleBookingSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -53,43 +60,49 @@ export default function ServicesHubBookingTicket({
 
   return (
     <section id="services-hub-booking" className="max-w-6xl mx-auto px-4 sm:px-6">
-      <div className="rounded-3xl bg-[#f7efe1] text-[#121118] border-2 border-black shadow-[8px_8px_0px_#000] overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+      <div
+        data-reveal="scale"
+        className="rounded-3xl bg-[#f7efe1] text-[#121118] border-2 border-black shadow-[8px_8px_0px_#000] overflow-hidden grid grid-cols-1 lg:grid-cols-12"
+      >
         <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-between space-y-6">
           <div className="space-y-2">
-            <span className="inline-block px-3 py-1 rounded-full bg-[#121118] text-[#d9f941] font-mono text-xs font-bold">
-              BOOK IN LESS THAN 60 SEC · FLAT-RATE QATAR PRICING
+            <span className="inline-block px-3 py-1 rounded-full bg-page text-lime font-mono text-xs font-bold">
+              {h.ticketBadge}
             </span>
             <h2 className="font-display font-extrabold text-2xl sm:text-4xl tracking-tight leading-[1.05]">
-              Request Your Free Quote Today
+              {h.ticketTitle}
             </h2>
             <p className="text-xs sm:text-sm font-medium text-black/75">
-              Affordable Flat-Rate Pricing: No hidden fees—just premium-quality tint and
-              protection.
+              {h.ticketIntro}
             </p>
           </div>
 
           {bookingResult ? (
             <div className="p-6 rounded-2xl bg-[#6ee7b7] border-2 border-black shadow-[4px_4px_0px_#000] space-y-3">
               <div className="flex items-center justify-between">
-                <span className="px-2.5 py-1 rounded bg-black text-white font-mono text-xs font-bold">
-                  TICKET #{bookingResult.ticketNo}
+                <span className="px-2.5 py-1 rounded bg-black text-fg font-mono text-xs font-bold">
+                  {fmt(h.ticketNo, { ticket: bookingResult.ticketNo })}
                 </span>
-                <span className="font-extrabold text-xs uppercase">✓ Confirmed</span>
+                <span className="font-extrabold text-xs uppercase">{h.confirmed}</span>
               </div>
               <h3 className="font-display font-extrabold text-xl">
-                Thank you, {bookingResult.name}!
+                {fmt(t.booking.thankYou, { name: bookingResult.name })}
               </h3>
               <p className="text-xs font-semibold">
-                We have logged your request for <strong>{bookingResult.service}</strong> in{' '}
-                <strong>{bookingResult.area}</strong>. Our specialist will call{' '}
-                <strong className="font-mono">{bookingResult.phone}</strong> shortly.
+                {h.loggedLead} <strong>{serviceTitle(bookingResult.service)}</strong> {h.loggedIn}{' '}
+                <strong>{area(bookingResult.area)}</strong>
+                {h.loggedCall}{' '}
+                <strong className="font-mono" dir="ltr">
+                  {bookingResult.phone}
+                </strong>{' '}
+                {h.loggedEnd}
               </p>
               <button
                 type="button"
                 onClick={() => setBookingResult(null)}
-                className="px-4 py-2 rounded-full bg-[#121118] text-white text-xs font-bold cursor-pointer"
+                className="px-4 py-2 rounded-full bg-page text-fg text-xs font-bold cursor-pointer"
               >
-                Book Another Service
+                {h.bookAnother}
               </button>
             </div>
           ) : (
@@ -105,7 +118,7 @@ export default function ServicesHubBookingTicket({
                     htmlFor="shName"
                     className="block text-[11px] font-extrabold uppercase tracking-wider text-black/80 mb-1"
                   >
-                    Your Full Name *
+                    {h.yourName}
                   </label>
                   <input
                     id="shName"
@@ -113,7 +126,7 @@ export default function ServicesHubBookingTicket({
                     required
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Enter your name"
+                    placeholder={h.enterName}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-black text-sm font-semibold text-[#121118]"
                   />
                 </div>
@@ -122,7 +135,7 @@ export default function ServicesHubBookingTicket({
                     htmlFor="shPhone"
                     className="block text-[11px] font-extrabold uppercase tracking-wider text-black/80 mb-1"
                   >
-                    Phone / WhatsApp *
+                    {h.phoneWhatsapp}
                   </label>
                   <input
                     id="shPhone"
@@ -131,6 +144,7 @@ export default function ServicesHubBookingTicket({
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+974 31608423"
+                    dir="ltr"
                     className="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-black text-sm font-semibold text-[#121118] font-mono"
                   />
                 </div>
@@ -142,7 +156,7 @@ export default function ServicesHubBookingTicket({
                     htmlFor="shService"
                     className="block text-[11px] font-extrabold uppercase tracking-wider text-black/80 mb-1"
                   >
-                    Select Service *
+                    {t.booking.service}
                   </label>
                   <select
                     id="shService"
@@ -151,7 +165,7 @@ export default function ServicesHubBookingTicket({
                     className="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-black text-sm font-bold text-[#121118]"
                   >
                     {ALL_SERVICES.map((s) => (
-                      <option key={s.slug} value={s.title}>
+                      <option key={s.slug} value={s.id}>
                         {s.title}
                       </option>
                     ))}
@@ -162,7 +176,7 @@ export default function ServicesHubBookingTicket({
                     htmlFor="shArea"
                     className="block text-[11px] font-extrabold uppercase tracking-wider text-black/80 mb-1"
                   >
-                    Location in Qatar *
+                    {h.location}
                   </label>
                   <select
                     id="shArea"
@@ -170,13 +184,7 @@ export default function ServicesHubBookingTicket({
                     onChange={(e) => setSelectedArea(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-black text-sm font-bold text-[#121118]"
                   >
-                    <option value="Lusail">Lusail</option>
-                    <option value="Pearl qatar">The Pearl-Qatar</option>
-                    <option value="Doha">Doha</option>
-                    <option value="Al kheesa">Al Kheesa</option>
-                    <option value="Al garaffa">Al Gharrafa</option>
-                    <option value="Al Rayyan">Al Rayyan</option>
-                    <option value="Wakra">Al Wakrah</option>
+                    <BookingAreaOptions />
                   </select>
                 </div>
               </div>
@@ -186,16 +194,17 @@ export default function ServicesHubBookingTicket({
           )}
         </div>
 
-        <div className="lg:col-span-5 p-6 sm:p-10 border-t-2 lg:border-t-0 lg:border-l-2 border-dashed border-black/30 flex flex-col justify-between bg-[#f2e8d5]/60">
+        <div className="lg:col-span-5 p-6 sm:p-10 border-t-2 lg:border-t-0 lg:border-s-2 border-dashed border-black/30 flex flex-col justify-between bg-[#f2e8d5]/60">
           <div className="space-y-3">
             <p className="font-mono text-xs font-bold uppercase text-black/70">
-              EXOTIC TINT QATAR · +974 31608423
+              {h.stubLabel} <bdi dir="ltr">{SITE_CONFIG.phone.display}</bdi>
             </p>
             <p className="text-xs font-semibold text-black/85 leading-relaxed">
-              📞 Contact Exotic Tint Qatar today at{' '}
-              <strong className="font-mono">+974 31608423</strong> for expert window tinting Qatar
-              and surface protection services.{' '}
-              <strong>Let us work while you unwind!</strong>
+              {t.home.booking.contactLead}{' '}
+              <strong className="font-mono" dir="ltr">
+                {SITE_CONFIG.phone.display}
+              </strong>{' '}
+              {h.stubBody} <strong>{t.home.booking.contactEnd}</strong>
             </p>
           </div>
 
@@ -205,13 +214,13 @@ export default function ServicesHubBookingTicket({
               form="servicesHubForm"
               className="w-full py-3.5 px-6 rounded-full bg-[#f27438] hover:bg-[#ff854d] text-[#121118] font-extrabold text-sm border-2 border-black shadow-[4px_4px_0px_#000] cursor-pointer"
             >
-              Send Request
+              {t.booking.sendRequest}
             </button>
             <a
               href={SITE_CONFIG.phone.href}
-              className="block text-center py-3.5 px-6 rounded-full bg-[#121118] text-white font-extrabold text-sm border-2 border-black font-mono"
+              className="block text-center py-3.5 px-6 rounded-full bg-page text-fg font-extrabold text-sm border-2 border-black font-mono"
             >
-              Call Us! +974 31608423
+              {t.common.callUs} <bdi dir="ltr">{SITE_CONFIG.phone.display}</bdi>
             </a>
           </div>
         </div>

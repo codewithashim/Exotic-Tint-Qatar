@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 
-import { ALL_SERVICES } from '@/features/services/data/services-data';
+import { useServices } from '@/features/services/hooks';
+import { useI18n } from '@/i18n/I18nProvider';
 import ServiceDetailSubHeader from './ServiceDetailSubHeader';
 import ServiceHeroSimulator from './ServiceHeroSimulator';
 import ServiceScopeEstimator from './ServiceScopeEstimator';
@@ -21,7 +22,9 @@ interface ServiceDetailPageProps {
  * interactive state resets when switching between services.
  */
 export default function ServiceDetailPage({ slug }: ServiceDetailPageProps) {
-  const service = getServiceBySlug(slug) ?? ALL_SERVICES[0];
+  const { locale } = useI18n();
+  const ALL_SERVICES = useServices();
+  const service = getServiceBySlug(slug, locale) ?? ALL_SERVICES[0];
   const [selectedSimIdx, setSelectedSimIdx] = useState(0);
   const [selectedEstIdx, setSelectedEstIdx] = useState(0);
 

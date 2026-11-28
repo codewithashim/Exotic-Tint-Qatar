@@ -3,7 +3,8 @@
 import React from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import GalleryCard from '@/features/gallery/components/GalleryCard';
-import { GALLERY_ITEMS, GalleryItem } from '@/features/gallery/data/gallery-data';
+import { getGalleryItems, type GalleryItem } from '@/features/gallery/data/gallery-data';
+import { useI18n } from '@/i18n/I18nProvider';
 import { type CategoryFilter, type LayoutMode } from '@/features/gallery/types';
 import { useSiteNavigation } from '@/hooks/use-site-navigation';
 
@@ -44,20 +45,23 @@ export default function GalleryGrid({
   loadMoreTriggerRef,
 }: GalleryGridProps) {
   const { openService: onSelectService } = useSiteNavigation();
+  const { t, fmt, locale } = useI18n();
+  const g = t.gallery;
+  const totalCount = getGalleryItems(locale).length;
 
   return (
     <section className="max-w-6xl mx-auto px-4 sm:px-6">
       {filteredItems.length === 0 ? (
-        <div className="rounded-3xl bg-[#1a1922] border-2 border-black shadow-[6px_6px_0px_#000] p-12 text-center space-y-4">
-          <p className="font-display font-extrabold text-2xl text-white">
+        <div className="rounded-3xl bg-surface border-2 border-black shadow-[6px_6px_0px_#000] p-12 text-center space-y-4">
+          <p className="font-display font-extrabold text-2xl text-fg">
             {categoryFilter === 'saved'
-              ? 'Your Saved Shortlist is Empty'
-              : 'No matching portfolio deliverables found'}
+              ? g.emptySavedTitle
+              : g.emptyTitle}
           </p>
-          <p className="text-xs sm:text-sm text-slate-400 max-w-md mx-auto">
+          <p className="text-xs sm:text-sm text-fg-muted max-w-md mx-auto">
             {categoryFilter === 'saved'
-              ? 'Tap the heart icon (♥) on any photo or video card to bookmark your favorite tint or protection styles.'
-              : 'Try clearing your search query or switching the media category filter back to All Media.'}
+              ? g.emptySavedBody
+              : g.emptyBody}
           </p>
           <button
             type="button"
@@ -68,7 +72,7 @@ export default function GalleryGrid({
             }}
             className="px-5 py-2.5 rounded-xl bg-[#d9f941] text-[#121118] font-display font-extrabold text-xs border-2 border-black shadow-[3px_3px_0px_#000] cursor-pointer"
           >
-            Show All {GALLERY_ITEMS.length} Projects
+            {fmt(g.showAll, { count: totalCount })}
           </button>
         </div>
       ) : (
@@ -103,13 +107,13 @@ export default function GalleryGrid({
               Array.from({ length: 3 }).map((_, idx) => (
                 <div
                   key={`skeleton-${idx}`}
-                  className="rounded-2xl bg-[#1a1922] border-2 border-black shadow-[5px_5px_0px_#000] overflow-hidden animate-pulse"
+                  className="rounded-2xl bg-surface border-2 border-black shadow-[5px_5px_0px_#000] overflow-hidden animate-pulse"
                 >
-                  <div className="aspect-[4/3] bg-[#252330] border-b-2 border-black" />
+                  <div className="aspect-[4/3] bg-surface-3 border-b-2 border-black" />
                   <div className="p-4 space-y-2.5">
-                    <div className="h-3 w-1/2 bg-white/10 rounded" />
-                    <div className="h-4 w-5/6 bg-white/15 rounded" />
-                    <div className="h-3 w-2/3 bg-white/10 rounded" />
+                    <div className="h-3 w-1/2 bg-fg/10 rounded" />
+                    <div className="h-4 w-5/6 bg-fg/15 rounded" />
+                    <div className="h-3 w-2/3 bg-fg/10 rounded" />
                   </div>
                 </div>
               ))}
@@ -125,13 +129,13 @@ export default function GalleryGrid({
                 className="px-6 py-3 rounded-full bg-[#d9f941] hover:bg-[#f27438] text-[#121118] font-display font-extrabold text-xs sm:text-sm border-2 border-black shadow-[4px_4px_0px_#000] transition-colors cursor-pointer"
               >
                 {isLoadingMore
-                  ? 'Loading Deliverables...'
-                  : `Load More Deliverables (${filteredItems.length - visibleCount} Remaining)`}
+                  ? g.loadingMore
+                  : fmt(g.loadMore, { count: filteredItems.length - visibleCount })}
               </button>
             ) : (
-              <div className="px-4 py-2 rounded-full bg-[#1a1922] border-2 border-black text-slate-400 font-mono text-xs flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-[#6ee7b7]" />
-                <span>All {filteredItems.length} matching deliverables displayed</span>
+              <div className="px-4 py-2 rounded-full bg-surface border-2 border-black text-fg-muted font-mono text-xs flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-mint" />
+                <span>{fmt(g.allDisplayed, { count: filteredItems.length })}</span>
               </div>
             )}
           </div>

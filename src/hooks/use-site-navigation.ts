@@ -3,6 +3,8 @@
 import { useCallback, useMemo } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { ROUTES } from '@/config/routes';
+import { stripLocale } from '@/i18n/config';
+import { useI18n } from '@/i18n/I18nProvider';
 
 /**
  * App-wide navigation actions. Components call this instead of receiving
@@ -11,13 +13,15 @@ import { ROUTES } from '@/config/routes';
 export function useSiteNavigation() {
   const router = useRouter();
   const pathname = usePathname();
+  const { href: localize } = useI18n();
 
+  /** Navigates to an internal, locale-neutral path in the active language. */
   const navigate = useCallback(
     (href: string) => {
-      router.push(href, { scroll: false });
+      router.push(localize(href), { scroll: false });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
-    [router]
+    [router, localize]
   );
 
   /** Scrolls to a section on the home page, navigating there first if needed. */
@@ -25,14 +29,14 @@ export function useSiteNavigation() {
     (sectionId: string) => {
       const scroll = () =>
         document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
-      if (pathname === ROUTES.home) {
+      if (stripLocale(pathname) === ROUTES.home) {
         scroll();
         return;
       }
-      router.push(`${ROUTES.home}#${sectionId}`, { scroll: false });
+      router.push(localize(`${ROUTES.home}#${sectionId}`), { scroll: false });
       setTimeout(scroll, 120);
     },
-    [pathname, router]
+    [pathname, router, localize]
   );
 
   return useMemo(

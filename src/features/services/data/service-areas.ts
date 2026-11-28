@@ -1,4 +1,10 @@
-/** Area "stickers" shown on the home page and dispatch zones on About/Contact. */
+import { applyOverlay, localized } from '@/i18n/localize';
+import { SERVICE_AREAS_AR } from './service-areas.ar';
+
+/**
+ * Area "stickers" shown on the home page and dispatch zones on About/Contact.
+ * `area` and `service` are booking keys (English, never translated); `title`/`sub` are display text.
+ */
 export interface ServiceArea {
   area: string;
   service: string;
@@ -83,3 +89,8 @@ export const SERVICE_AREAS_DATA: ServiceArea[] = [
     icon: '📍',
   },
 ];
+
+/** Service areas in a language (Arabic overlay is matched by index). */
+export const getServiceAreas = localized<ServiceArea[]>(SERVICE_AREAS_DATA, {
+  ar: (list) => list.map((item, i) => applyOverlay(item, SERVICE_AREAS_AR[i])),
+});

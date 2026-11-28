@@ -1,25 +1,140 @@
 @import "tailwindcss";
 
+/*
+ * Theme tokens. Brand colours (lime/orange/cream surfaces, black borders and offset shadows) are the
+ * same in both themes; only these semantic colours change. Light mode: <html data-theme="light">.
+ * `[data-theme-scope="dark"]` (and image/video overlays using black scrims) always stay dark,
+ * because their text sits on photos or video.
+ * Neon accents have darker "text" variants in light mode so they stay readable on white.
+ */
+:root {
+  --c-page: #121118;
+  --c-surface: #1a1922;
+  --c-surface-2: #23222e;
+  --c-surface-3: #252330;
+  --c-footer: #0d1322;
+  --c-footer-card: #161f33;
+  --c-footer-card-hover: #1f2b47;
+  --c-fg: #ffffff;
+  --c-fg-soft: #e2e8f0;
+  --c-fg-dim: #cbd5e1;
+  --c-fg-muted: #94a3b8;
+  --c-fg-faint: #64748b;
+  --c-lime: #d9f941;
+  --c-mint: #6ee7b7;
+  --c-tangerine: #f27438;
+  --c-pink: #f45b9a;
+  --c-violet: #a78bfa;
+  --c-grid-line: rgb(255 255 255 / 0.025);
+  color-scheme: dark;
+}
+:root[data-theme='light'] {
+  --c-page: #f6f5f0;
+  --c-surface: #ffffff;
+  --c-surface-2: #efeee7;
+  --c-surface-3: #e7e6de;
+  --c-footer: #eceae3;
+  --c-footer-card: #ffffff;
+  --c-footer-card-hover: #f6f5f0;
+  --c-fg: #121118;
+  --c-fg-soft: #27272f;
+  --c-fg-dim: #3f3f4a;
+  --c-fg-muted: #5f6070;
+  --c-fg-faint: #8a8b98;
+  --c-lime: #4f6b00;
+  --c-mint: #047857;
+  --c-tangerine: #c2410c;
+  --c-pink: #be185d;
+  --c-violet: #6d28d9;
+  --c-grid-line: rgb(18 17 24 / 0.045);
+  color-scheme: light;
+}
+[data-theme-scope='dark'],
+[class*='from-black'],
+[class*='bg-black/'],
+:root[data-theme='light'] [data-theme-scope='dark'],
+:root[data-theme='light'] [class*='from-black'],
+:root[data-theme='light'] [class*='bg-black/'] {
+  --c-page: #121118;
+  --c-surface: #1a1922;
+  --c-surface-2: #23222e;
+  --c-surface-3: #252330;
+  --c-footer: #0d1322;
+  --c-footer-card: #161f33;
+  --c-footer-card-hover: #1f2b47;
+  --c-fg: #ffffff;
+  --c-fg-soft: #e2e8f0;
+  --c-fg-dim: #cbd5e1;
+  --c-fg-muted: #94a3b8;
+  --c-fg-faint: #64748b;
+  --c-lime: #d9f941;
+  --c-mint: #6ee7b7;
+  --c-tangerine: #f27438;
+  --c-pink: #f45b9a;
+  --c-violet: #a78bfa;
+  --c-grid-line: rgb(255 255 255 / 0.025);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-page: var(--c-page);
+  --color-surface: var(--c-surface);
+  --color-surface-2: var(--c-surface-2);
+  --color-surface-3: var(--c-surface-3);
+  --color-footer: var(--c-footer);
+  --color-footer-card: var(--c-footer-card);
+  --color-footer-card-hover: var(--c-footer-card-hover);
+  --color-fg: var(--c-fg);
+  --color-fg-soft: var(--c-fg-soft);
+  --color-fg-dim: var(--c-fg-dim);
+  --color-fg-muted: var(--c-fg-muted);
+  --color-fg-faint: var(--c-fg-faint);
+  --color-lime: var(--c-lime);
+  --color-mint: var(--c-mint);
+  --color-tangerine: var(--c-tangerine);
+  --color-pink: var(--c-pink);
+  --color-violet: var(--c-violet);
+}
+
 @layer base {
   :root {
-    /* --font-bricolage / --font-jakarta / --font-jetbrains are set on <html> by next/font (app/layout.tsx). */
+    /* Font variables are set on <html> by next/font (app/[lang]/layout.tsx). */
     --font-display: var(--font-bricolage), var(--font-jakarta), sans-serif;
     --font-sans: var(--font-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
     --font-mono: var(--font-jetbrains), monospace;
   }
 
+  /*
+   * Arabic typography. Latin fonts stay first in each stack (via the Arabic font's unicode-range
+   * only Arabic glyphs use it), so numbers, phone numbers and brand names keep their Latin face.
+   * The mono label font has no Arabic glyphs, so Arabic labels fall back to Plex Sans Arabic.
+   */
+  :root:lang(ar) {
+    --font-display: var(--font-cairo), var(--font-bricolage), sans-serif;
+    --font-sans: var(--font-plex-arabic), var(--font-jakarta), system-ui, sans-serif;
+    --font-mono: var(--font-jetbrains), var(--font-plex-arabic), monospace;
+  }
+
   body {
     font-family: var(--font-sans);
-    background-color: #121118;
-    color: #f4f4f6;
+    background-color: var(--c-page);
+    color: var(--c-fg);
     background-image:
-      linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      linear-gradient(to right, var(--c-grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--c-grid-line) 1px, transparent 1px);
+    transition:
+      background-color 0.35s ease,
+      color 0.35s ease;
     background-size: 48px 48px;
   }
 
   .font-display {
     font-family: var(--font-display);
+  }
+
+  /* Phone numbers, specs and codes inside Arabic text keep LTR order. */
+  [dir='ltr'] {
+    unicode-bidi: isolate;
   }
 
   .no-scrollbar::-webkit-scrollbar {
@@ -29,5 +144,265 @@
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
+  }
+}
+
+/*
+ * Arabic script (unlayered so it wins over Tailwind utilities): no letter-spacing (it breaks
+ * joined letters), no faux caps, and roomier line-heights for taller Arabic glyphs.
+ */
+:lang(ar) body {
+  line-height: 1.75;
+}
+:lang(ar) [class*='tracking-'] {
+  letter-spacing: 0;
+}
+:lang(ar) .uppercase {
+  text-transform: none;
+}
+:lang(ar) :is(h1, h2, h3) {
+  line-height: 1.3;
+}
+:lang(ar) p,
+:lang(ar) .leading-relaxed {
+  line-height: 1.85;
+}
+
+/* Theme toggle: show the icon of the theme you would switch to. */
+:root[data-theme='light'] .theme-icon-sun {
+  display: none;
+}
+:root:not([data-theme='light']) .theme-icon-sun {
+  display: block;
+}
+:root[data-theme='light'] .theme-icon-moon {
+  display: block;
+}
+:root:not([data-theme='light']) .theme-icon-moon {
+  display: none;
+}
+
+/* ------------------------------------------------------------------ Motion */
+
+/*
+ * Pre-paint guard: `gsap-pending` is added by an inline script (motion-safe visitors only) and
+ * removed by MotionOrchestrator once GSAP owns the initial state — or by a 2.5s failsafe.
+ */
+html.gsap-pending [data-reveal],
+html.gsap-pending [data-hero] {
+  opacity: 0;
+}
+
+/* Compact header state toggled by the scroll-linked ScrollTrigger in SiteHeader. */
+.site-header {
+  transition:
+    background-color 0.4s ease,
+    box-shadow 0.4s ease,
+    backdrop-filter 0.4s ease;
+}
+.site-header.is-scrolled {
+  background-color: color-mix(in srgb, var(--c-page) 72%, transparent);
+  backdrop-filter: blur(22px) saturate(1.5);
+  box-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.8);
+}
+
+/* Drop-down panels ease in (transform + opacity only). */
+@media (prefers-reduced-motion: no-preference) {
+  .mega-menu,
+  .mobile-drawer,
+  .chat-panel {
+    animation: panel-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  /* Micro-interactions: tactile press on chunky (neo-brutalist) buttons and links. */
+  a[class*='shadow-['],
+  button[class*='shadow-['] {
+    transition-property: color, background-color, border-color, box-shadow, translate, scale;
+    transition-duration: 0.2s;
+  }
+  a[class*='shadow-[']:active,
+  button[class*='shadow-[']:active {
+    scale: 0.97;
+  }
+
+  /* Nav pills: underline sweep that grows from the inline-start edge (mirrors in RTL). */
+  .nav-pill {
+    position: relative;
+  }
+  .nav-pill::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0.9rem;
+    bottom: 0.15rem;
+    height: 2px;
+    border-radius: 2px;
+    background: #d9f941;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  [dir='rtl'] .nav-pill::after {
+    transform-origin: right;
+  }
+  .nav-pill:not([aria-current='page']):hover::after {
+    transform: scaleX(1);
+  }
+
+  [data-tilt] {
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* "How it works" step tour + illustrations (HowItWorksSection) */
+@keyframes hiw-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes hiw-stamp {
+  from { opacity: 0; transform: scale(1.8) rotate(-12deg); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes hiw-fan {
+  from { opacity: 0; transform: translateY(24px) rotate(0deg); }
+  to { opacity: 1; transform: rotate(var(--r, 0deg)); }
+}
+@keyframes hiw-grow {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+@keyframes hiw-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes hiw-dot {
+  0%, 100% { transform: translateY(0); opacity: 0.4; }
+  50% { transform: translateY(-3px); opacity: 1; }
+}
+@keyframes hiw-ping {
+  from { transform: scale(1); opacity: 0.8; }
+  to { transform: scale(1.8); opacity: 0; }
+}
+
+.hiw-in { animation: hiw-in 0.5s ease-out both; }
+.hiw-stamp { animation: hiw-stamp 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+.hiw-fan { animation: hiw-fan 0.6s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+.hiw-grow { animation: hiw-grow 1.6s cubic-bezier(0.6, 0, 0.3, 1) 0.3s both; }
+.hiw-draw { animation: hiw-draw 1s ease-out 0.5s both; }
+.hiw-dot { animation: hiw-dot 1s ease-in-out infinite; }
+.hiw-ping { animation: hiw-ping 1.8s ease-out 1.4s infinite; }
+@keyframes hiw-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.hiw-progress { animation: hiw-progress 6.5s linear both; }
+
+/* Surface protection live stage (SurfaceProtectionSection): drops, beads, keys, scratches */
+@keyframes sp-shine {
+  0% { left: -40%; }
+  60%, 100% { left: 120%; }
+}
+@keyframes sp-fall {
+  0% { transform: translateY(-160px) scaleY(1.3); opacity: 0; }
+  15% { opacity: 1; }
+  92% { transform: translateY(0) scaleY(1.2); opacity: 1; }
+  100% { transform: translateY(0) scale(1.7, 0.3); opacity: 0; }
+}
+@keyframes sp-splat {
+  0% { transform: scale(0); opacity: 0; }
+  60% { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes sp-ring {
+  from { transform: scale(0.3); opacity: 0.9; }
+  to { transform: scale(1.8); opacity: 0; }
+}
+@keyframes sp-spatter {
+  0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1); opacity: 1; }
+}
+@keyframes sp-bead-in {
+  from { transform: scale(0); }
+  to { transform: scale(1); }
+}
+@keyframes sp-roll {
+  from { transform: translateY(0) scale(1); opacity: 1; }
+  to { transform: translateY(180%) scale(0.6); opacity: 0; }
+}
+@keyframes sp-key {
+  0% { left: var(--x1); top: var(--y1); opacity: 0; }
+  12% { left: var(--x1); top: var(--y1); opacity: 1; }
+  88% { left: var(--x2); top: var(--y2); opacity: 1; }
+  100% { left: var(--x2); top: var(--y2); opacity: 0; }
+}
+@keyframes sp-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes sp-gone {
+  to { opacity: 0; }
+}
+.sp-shine { animation: sp-shine 5s ease-in-out 1s infinite; }
+.sp-fall { animation: sp-fall 0.5s cubic-bezier(0.55, 0, 1, 0.45) both; }
+.sp-splat { animation: sp-splat 0.45s ease-out 0.45s both; }
+.sp-ring { animation: sp-ring 0.7s ease-out 0.45s both; }
+.sp-spatter { animation: sp-spatter 0.5s ease-out 0.45s both; }
+.sp-bead-life { animation: sp-bead-in 0.4s cubic-bezier(0.2, 1.6, 0.4, 1) 0.45s both, sp-roll 1.4s ease-in 2.6s forwards; }
+.sp-key { animation: sp-key 1.1s ease-in-out both; }
+.sp-draw { stroke-dasharray: 1; animation: sp-draw 0.84s linear 0.13s both; }
+.sp-heal { animation: sp-gone 1.4s ease-out 1.4s forwards; }
+.sp-expire { animation: sp-gone 1s ease-in 11.5s forwards; }
+
+/* Smart glass live room behind the partition (SmartGlassSection) */
+@keyframes sg-twinkle {
+  0%, 100% { opacity: 0.9; }
+  50% { opacity: 0.25; }
+}
+@keyframes sg-bar {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+@keyframes sg-talk {
+  0%, 100% { transform: translateX(-50%) rotate(0deg) translateY(0); }
+  30% { transform: translateX(-50%) rotate(-2deg) translateY(-2%); }
+  60% { transform: translateX(-50%) rotate(1.5deg) translateY(0); }
+}
+@keyframes sg-shimmer {
+  from { top: -35%; opacity: 1; }
+  to { top: 105%; opacity: 0.6; }
+}
+.sg-twinkle { animation: sg-twinkle 2.6s ease-in-out infinite; }
+.sg-bar { animation: sg-bar 2.4s ease-in-out infinite; }
+.sg-talk { animation: sg-talk 3.6s ease-in-out infinite; }
+.sg-shimmer { animation: sg-shimmer 0.7s ease-out both; }
+
+/* Promo ticker ribbons (PromoTickerRibbons) */
+@keyframes ticker-spin {
+  to { transform: rotate(360deg); }
+}
+.ticker-star { animation: ticker-spin 4s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

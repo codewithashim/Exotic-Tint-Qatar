@@ -4,7 +4,10 @@ export {
   ALL_SERVICES,
   DEFAULT_SPEC_LABELS,
   SERVICE_CATEGORY_LABELS,
+  getDefaultSpecLabels,
   getServiceBySlug,
+  getServiceCategoryLabels,
+  getServices,
 } from './data/services-data';
 export type {
   EstimatorOption,
@@ -15,5 +18,13 @@ export type {
   SimulatorOption,
   SpecLabels,
 } from './data/services-data';
-export { SERVICE_AREAS_DATA } from './data/service-areas';
+export { SERVICE_AREAS_DATA, getServiceAreas } from './data/service-areas';
 export type { ServiceArea } from './data/service-areas';
+export {
+  useDefaultSpecLabels,
+  useService,
+  useServiceAreas,
+  useServiceCategoryLabels,
+  useServiceTitle,
+  useServices,
+} from './hooks';

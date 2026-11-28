@@ -1,4 +1,9 @@
 import { ASSETS } from '@/config/assets';
+import { DEFAULT_LOCALE, type Locale } from '@/i18n/config';
+import { localized, overlayList } from '@/i18n/localize';
+import { BLOG_POSTS_AR } from './blogs-data.ar';
+import { BLOG_POSTS_2026 } from './blog-posts-2026';
+import { BLOG_POSTS_2026_AR } from './blog-posts-2026.ar';
 
 export interface BlogPost {
   slug: string;
@@ -9,7 +14,9 @@ export interface BlogPost {
     | 'Residential Tinting'
     | 'Frosted Film Designs'
     | 'Marble & Wood Shield'
-    | 'Fabric Nano Coating';
+    | 'Fabric Nano Coating'
+    | 'Smart & Safety Glass'
+    | 'Wallpaper & Walls';
   title: string;
   excerpt: string;
   readTime: string;
@@ -55,8 +62,8 @@ export const BLOG_POSTS: BlogPost[] = [
     author: 'Exotic Tint Qatar Commercial Division',
     authorRole: 'Architectural Glazing Consultants · Doha',
     bgClass: 'bg-[#d9f941]',
-    image: ASSETS.services.commercial,
-    alt: 'Commercial window tinting Doha office building glass facade',
+    image: ASSETS.blog.dohaWestBay,
+    alt: 'West Bay towers in Doha, Qatar — commercial buildings with large glass facades',
     relatedServiceSlug: 'sun-control-window-film',
     relatedServiceTitle: 'Sun Control Window Film',
     keyTakeaways: [
@@ -318,8 +325,18 @@ export const BLOG_POSTS: BlogPost[] = [
       },
     ],
   },
+  // Guides added April – November 2026 (see blog-posts-2026.ts).
+  ...BLOG_POSTS_2026,
 ];
 
-export function getBlogPostBySlug(slug: string): BlogPost | undefined {
-  return BLOG_POSTS.find((post) => post.slug === slug);
+/** Blog posts in a language. `category` stays English (it is the filter key) — see BLOG_CATEGORY labels. */
+export const getBlogPosts = localized<BlogPost[]>(BLOG_POSTS, {
+  ar: (list) => overlayList(list, { ...BLOG_POSTS_AR, ...BLOG_POSTS_2026_AR }, (p) => p.slug),
+});
+
+export function getBlogPostBySlug(
+  slug: string,
+  locale: Locale = DEFAULT_LOCALE
+): BlogPost | undefined {
+  return getBlogPosts(locale).find((post) => post.slug === slug);
 }

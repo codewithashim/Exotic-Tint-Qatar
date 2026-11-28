@@ -6,7 +6,8 @@
  *
  * Folder conventions (public/):
  *   brand/            logo marks and brand identity files
- *   images/services/  one hero image per service (WebP, ~1024px)
+ *   images/services/  one hero image per service (WebP, ~1024–1200px)
+ *   images/blog/      blog cover photos (WebP, 1200×800)
  *   videos/           background / showcase video
  */
 export const ASSETS = {
@@ -33,10 +34,23 @@ export const ASSETS = {
     frostedFilm: '/images/services/frosted-film-custom-cut.webp',
     marbleProtection: '/images/services/marble-protection-film.webp',
     fabricNanoCoating: '/images/services/fabric-nano-coating.webp',
-    /** Branded placeholder graphics — replace with real project photos when available. */
-    wallpaper: '/images/services/wallpaper-wall-finishing.webp',
-    smartFilm: '/images/services/smart-film.webp',
-    safetyFilm: '/images/services/safety-security-film.webp',
+    /** Unsplash-licensed photos (see docs/IMAGE_CREDITS.md) — swap for own project photos when available. */
+    wallpaper: '/images/services/wallpaper-palm-feature-wall.webp',
+    smartFilm: '/images/services/smart-film-meeting-room.webp',
+    safetyFilm: '/images/services/safety-film-shattered-glass.webp',
+  },
+  /** Blog cover photos, 1200×800 (Unsplash License — free for commercial use; see docs/IMAGE_CREDITS.md). */
+  blog: {
+    dohaWestBay: '/images/blog/doha-west-bay-towers.webp',
+    dohaSkyline: '/images/blog/doha-skyline-glass-towers.webp',
+    livingRoomWindows: '/images/blog/living-room-large-windows.webp',
+    windowCurtains: '/images/blog/window-curtains-living-room.webp',
+    frostedDivider: '/images/blog/frosted-glass-divider.webp',
+    marbleKitchen: '/images/blog/marble-kitchen-island.webp',
+    lobbyElevators: '/images/blog/lobby-steel-elevators.webp',
+    fabricSofa: '/images/blog/fabric-sofa-living-room.webp',
+    brokenWindow: '/images/blog/broken-window-glass.webp',
+    floralWallpaper: '/images/blog/floral-feature-wallpaper.webp',
   },
   og: {
     /** 1200×630 fallback share image for pages without their own image. */
@@ -57,8 +71,9 @@ export const ASSET_DIMENSIONS: Record<string, { width: number; height: number }>
   [ASSETS.services.frostedFilm]: { width: 1024, height: 1024 },
   [ASSETS.services.marbleProtection]: { width: 1536, height: 815 },
   [ASSETS.services.fabricNanoCoating]: { width: 1000, height: 667 },
-  [ASSETS.services.wallpaper]: { width: 1024, height: 1024 },
-  [ASSETS.services.smartFilm]: { width: 1024, height: 1024 },
-  [ASSETS.services.safetyFilm]: { width: 1024, height: 1024 },
+  [ASSETS.services.wallpaper]: { width: 1200, height: 800 },
+  [ASSETS.services.smartFilm]: { width: 1200, height: 800 },
+  [ASSETS.services.safetyFilm]: { width: 1200, height: 800 },
+  ...Object.fromEntries(Object.values(ASSETS.blog).map((src) => [src, { width: 1200, height: 800 }])),
   [ASSETS.og.default]: { width: 1200, height: 630 },
 };

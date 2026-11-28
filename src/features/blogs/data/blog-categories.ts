@@ -6,4 +6,6 @@ export const BLOG_CATEGORIES = [
   'Frosted Film Designs',
   'Marble & Wood Shield',
   'Fabric Nano Coating',
+  'Smart & Safety Glass',
+  'Wallpaper & Walls',
 ] as const;

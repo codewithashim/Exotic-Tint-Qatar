@@ -27,7 +27,10 @@ const nextConfig: NextConfig = {
     ignoreBuildErrors: false,
   },
   output: 'standalone',
-  transpilePackages: ['motion'],
+  experimental: {
+    // The root layout is the dynamic `[lang]` segment, so unmatched URLs use app/global-not-found.tsx.
+    globalNotFound: true,
+  },
   async redirects() {
     return [
       ...canonicalHostRedirects(),

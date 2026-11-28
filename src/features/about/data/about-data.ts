@@ -1,6 +1,24 @@
 import { ASSETS } from '@/config/assets';
+import { applyOverlay, localized, overlayList } from '@/i18n/localize';
+import { HEAT_LAB_AR, ZONE_DISPATCH_AR } from './about-data.ar';
 
-export const HEAT_LAB_SCENARIOS = [
+export interface HeatLabScenario {
+  id: string;
+  label: string;
+  icon: string;
+  unprotectedTemp: string;
+  protectedTemp: string;
+  irRejected: string;
+  uvBlocked: string;
+  energySaved: string;
+  summary: string;
+  recommendedSlug: string;
+  recommendedTitle: string;
+  image: string;
+  bgClass: string;
+}
+
+export const HEAT_LAB_SCENARIOS: HeatLabScenario[] = [
   {
     id: 'villa-living',
     label: 'Residential Villa (Lusail / Al Rayyan / Pearl)',
@@ -102,3 +120,15 @@ export const ZONE_DISPATCH_DETAILS: Record<string, ZoneDispatchDetail> = {
     slug: 'sun-control-window-film',
   },
 };
+
+export const getHeatLabScenarios = localized<HeatLabScenario[]>(HEAT_LAB_SCENARIOS, {
+  ar: (list) => overlayList(list, HEAT_LAB_AR, (s) => s.id),
+});
+
+/** Zone details keyed by booking area value (keys stay English). */
+export const getZoneDispatchDetails = localized<Record<string, ZoneDispatchDetail>>(ZONE_DISPATCH_DETAILS, {
+  ar: (map) =>
+    Object.fromEntries(
+      Object.entries(map).map(([zone, detail]) => [zone, applyOverlay(detail, ZONE_DISPATCH_AR[zone])])
+    ),
+});

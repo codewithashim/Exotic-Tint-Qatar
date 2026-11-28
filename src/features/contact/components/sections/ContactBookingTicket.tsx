@@ -3,9 +3,14 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Phone } from 'lucide-react';
 import { SITE_CONFIG } from '@/config/site';
-import { createTicketNumber, validateContactDetails } from '@/features/booking';
-import { REQUEST_MODES } from '@/features/contact/data/contact-data';
-import { ALL_SERVICES } from '@/features/services';
+import { BookingAreaOptions, createTicketNumber, useContactValidation } from '@/features/booking';
+import {
+  NO_COMBO_SERVICE,
+  REQUEST_MODE_IDS,
+  TIME_SLOT_IDS,
+} from '@/features/contact/data/contact-data';
+import { useServiceTitle, useServices } from '@/features/services';
+import { useI18n } from '@/i18n/I18nProvider';
 
 interface SubmittedTicket {
   ticketNo: string;
@@ -35,11 +40,17 @@ export default function ContactBookingTicket({
   const [requestMode, setRequestMode] = useState<string>('Fast 60-Second Quote');
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
-  const [comboService, setComboService] = useState('None (Single Service)');
-  const [preferredTime, setPreferredTime] = useState('Morning (8:00 AM – 12:00 PM)');
+  const [comboService, setComboService] = useState<string>(NO_COMBO_SERVICE);
+  const [preferredTime, setPreferredTime] = useState<string>(TIME_SLOT_IDS[0]);
   const [notes, setNotes] = useState('');
   const [formError, setFormError] = useState('');
   const [submittedTicket, setSubmittedTicket] = useState<SubmittedTicket | null>(null);
+  const { t, fmt, area } = useI18n();
+  const c = t.contact;
+  const h = t.services.hub;
+  const ALL_SERVICES = useServices();
+  const serviceTitle = useServiceTitle();
+  const validateContactDetails = useContactValidation();
 
   const handleContactSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -63,33 +74,38 @@ export default function ContactBookingTicket({
 
   return (
     <section id="contact-ticket-module" className="max-w-6xl mx-auto px-4 sm:px-6">
-      <div className="rounded-3xl bg-[#f7efe1] text-[#121118] border-2 border-black shadow-[8px_8px_0px_#000] overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+      <div
+        data-reveal="scale"
+        className="rounded-3xl bg-[#f7efe1] text-[#121118] border-2 border-black shadow-[8px_8px_0px_#000] overflow-hidden grid grid-cols-1 lg:grid-cols-12"
+      >
         {/* Left 7 Cols: Interactive Multi-Mode Form */}
         <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-between space-y-6">
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="px-3 py-1 rounded-full bg-[#121118] text-[#d9f941] font-mono text-xs font-bold">
-                BOOK IN LESS THAN 60 SEC
+              <span className="px-3 py-1 rounded-full bg-page text-lime font-mono text-xs font-bold">
+                {c.ticketBadge}
               </span>
               <span className="text-xs font-mono font-extrabold text-black/70">
-                NO HIDDEN FEES · FLAT-RATE QUOTE
+                {c.noFees}
               </span>
             </div>
 
             <h2 className="font-display font-extrabold text-2xl sm:text-4xl tracking-tight leading-[1.05]">
-              Schedule Your Tint or Surface Protection
+              {c.ticketTitle}
             </h2>
 
             {/* Request Mode Selector Pills */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2">
-              {REQUEST_MODES.map((m) => {
-                const isActive = requestMode === m.id;
+              {REQUEST_MODE_IDS.map((id) => {
+                const isActive = requestMode === id;
+                const m = c.modes[id];
                 return (
                   <button
-                    key={m.id}
+                    key={id}
                     type="button"
-                    onClick={() => setRequestMode(m.id)}
-                    className={`p-3 rounded-2xl border-2 border-black text-left transition-all cursor-pointer ${
+                    onClick={() => setRequestMode(id)}
+                    aria-pressed={isActive}
+                    className={`p-3 rounded-2xl border-2 border-black text-start transition-all cursor-pointer ${
                       isActive
                         ? 'bg-[#d9f941] text-[#121118] shadow-[3px_3px_0px_#000]'
                         : 'bg-white text-black/80 hover:bg-white/90'
@@ -108,37 +124,42 @@ export default function ContactBookingTicket({
           {submittedTicket ? (
             <div className="p-6 rounded-2xl bg-[#6ee7b7] border-2 border-black shadow-[4px_4px_0px_#000] space-y-3">
               <div className="flex items-center justify-between">
-                <span className="px-3 py-1 rounded bg-black text-white font-mono text-xs font-bold">
-                  DISPATCH TICKET #{submittedTicket.ticketNo}
+                <span className="px-3 py-1 rounded bg-black text-fg font-mono text-xs font-bold">
+                  {fmt(c.dispatchTicket, { ticket: submittedTicket.ticketNo })}
                 </span>
-                <span className="font-extrabold text-xs uppercase">✓ Priority Logged</span>
+                <span className="font-extrabold text-xs uppercase">{c.priorityLogged}</span>
               </div>
               <h3 className="font-display font-extrabold text-2xl">
-                Thank you, {submittedTicket.name}!
+                {fmt(t.booking.thankYou, { name: submittedTicket.name })}
               </h3>
               <p className="text-xs sm:text-sm font-semibold leading-relaxed">
-                We have registered your <strong>{submittedTicket.mode}</strong> for{' '}
-                <strong>{submittedTicket.primaryService}</strong>
-                {submittedTicket.comboService !== 'None (Single Service)'
-                  ? ` + ${submittedTicket.comboService}`
+                {c.registeredLead} <strong>{c.modes[submittedTicket.mode]?.label ?? submittedTicket.mode}</strong>{' '}
+                {c.registeredFor} <strong>{serviceTitle(submittedTicket.primaryService)}</strong>
+                {submittedTicket.comboService !== NO_COMBO_SERVICE
+                  ? ` + ${serviceTitle(submittedTicket.comboService)}`
                   : ''}{' '}
-                in <strong>{submittedTicket.area}</strong> ({submittedTicket.timeSlot}). Our Doha
-                specialist will call <strong className="font-mono">{submittedTicket.phone}</strong>{' '}
-                shortly!
+                {c.registeredIn} <strong>{area(submittedTicket.area)}</strong> (
+                {c.times[submittedTicket.timeSlot] ?? submittedTicket.timeSlot})
+                {c.registeredCall}{' '}
+                <strong className="font-mono" dir="ltr">
+                  {submittedTicket.phone}
+                </strong>{' '}
+                {c.registeredEnd}
               </p>
               <div className="pt-2 flex flex-wrap gap-3">
                 <button
                   type="button"
                   onClick={() => setSubmittedTicket(null)}
-                  className="px-4 py-2 rounded-full bg-[#121118] text-white text-xs font-bold cursor-pointer"
+                  className="px-4 py-2 rounded-full bg-page text-fg text-xs font-bold cursor-pointer"
                 >
-                  Submit Another Booking
+                  {c.submitAnother}
                 </button>
                 <a
                   href={SITE_CONFIG.phone.href}
                   className="px-4 py-2 rounded-full bg-white text-[#121118] border border-black text-xs font-extrabold font-mono"
                 >
-                  Call +974 31608423 Now
+                  {fmt(c.callNow, { phone: '' })}
+                  <bdi dir="ltr">{SITE_CONFIG.phone.display}</bdi>
                 </a>
               </div>
             </div>
@@ -155,7 +176,7 @@ export default function ContactBookingTicket({
                     htmlFor="cpName"
                     className="block text-[11px] font-extrabold uppercase tracking-wider text-black/80 mb-1"
                   >
-                    Your Full Name *
+                    {h.yourName}
                   </label>
                   <input
                     id="cpName"
@@ -163,7 +184,7 @@ export default function ContactBookingTicket({
                     required
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    placeholder="e.g., Abdullah Al-kuwari"
+                    placeholder={c.namePlaceholder}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-black text-sm font-semibold text-[#121118]"
                   />
                 </div>
@@ -172,7 +193,7 @@ export default function ContactBookingTicket({
                     htmlFor="cpPhone"
                     className="block text-[11px] font-extrabold uppercase tracking-wider text-black/80 mb-1"
                   >
-                    Phone / WhatsApp Number *
+                    {c.phoneLabel}
                   </label>
                   <input
                     id="cpPhone"
@@ -181,6 +202,7 @@ export default function ContactBookingTicket({
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+974 31608423"
+                    dir="ltr"
                     className="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-black text-sm font-semibold text-[#121118] font-mono"
                   />
                 </div>
@@ -192,7 +214,7 @@ export default function ContactBookingTicket({
                     htmlFor="cpPrimaryService"
                     className="block text-[11px] font-extrabold uppercase tracking-wider text-black/80 mb-1"
                   >
-                    Primary Service *
+                    {c.primaryService}
                   </label>
                   <select
                     id="cpPrimaryService"
@@ -201,7 +223,7 @@ export default function ContactBookingTicket({
                     className="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-black text-sm font-bold text-[#121118]"
                   >
                     {ALL_SERVICES.map((s) => (
-                      <option key={s.slug} value={s.title}>
+                      <option key={s.slug} value={s.id}>
                         {s.title}
                       </option>
                     ))}
@@ -213,7 +235,7 @@ export default function ContactBookingTicket({
                     htmlFor="cpComboService"
                     className="block text-[11px] font-extrabold uppercase tracking-wider text-black/80 mb-1"
                   >
-                    Add Second Service (Optional)
+                    {c.secondService}
                   </label>
                   <select
                     id="cpComboService"
@@ -221,9 +243,9 @@ export default function ContactBookingTicket({
                     onChange={(e) => setComboService(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-black text-sm font-bold text-[#121118]"
                   >
-                    <option value="None (Single Service)">None (Single Service)</option>
+                    <option value={NO_COMBO_SERVICE}>{c.noneSingle}</option>
                     {ALL_SERVICES.map((s) => (
-                      <option key={s.slug} value={s.title}>
+                      <option key={s.slug} value={s.id}>
                         + {s.title}
                       </option>
                     ))}
@@ -237,7 +259,7 @@ export default function ContactBookingTicket({
                     htmlFor="cpArea"
                     className="block text-[11px] font-extrabold uppercase tracking-wider text-black/80 mb-1"
                   >
-                    Location in Qatar *
+                    {h.location}
                   </label>
                   <select
                     id="cpArea"
@@ -245,13 +267,7 @@ export default function ContactBookingTicket({
                     onChange={(e) => setSelectedArea(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-black text-sm font-bold text-[#121118]"
                   >
-                    <option value="Lusail">Lusail</option>
-                    <option value="Pearl qatar">The Pearl-Qatar</option>
-                    <option value="Doha">Doha</option>
-                    <option value="Al kheesa">Al Kheesa</option>
-                    <option value="Al garaffa">Al Gharrafa</option>
-                    <option value="Al Rayyan">Al Rayyan</option>
-                    <option value="Wakra">Al Wakrah</option>
+                    <BookingAreaOptions />
                   </select>
                 </div>
 
@@ -260,7 +276,7 @@ export default function ContactBookingTicket({
                     htmlFor="cpTime"
                     className="block text-[11px] font-extrabold uppercase tracking-wider text-black/80 mb-1"
                   >
-                    Preferred Time Window *
+                    {c.timeLabel}
                   </label>
                   <select
                     id="cpTime"
@@ -268,15 +284,11 @@ export default function ContactBookingTicket({
                     onChange={(e) => setPreferredTime(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-black text-sm font-bold text-[#121118]"
                   >
-                    <option value="Morning (8:00 AM – 12:00 PM)">
-                      Morning (8:00 AM – 12:00 PM)
-                    </option>
-                    <option value="Afternoon (12:00 PM – 3:00 PM)">
-                      Afternoon (12:00 PM – 3:00 PM)
-                    </option>
-                    <option value="Late Afternoon (3:00 PM – 6:00 PM)">
-                      Late Afternoon (3:00 PM – 6:00 PM)
-                    </option>
+                    {TIME_SLOT_IDS.map((slot) => (
+                      <option key={slot} value={slot}>
+                        {c.times[slot]}
+                      </option>
+                    ))}
                   </select>
                 </div>
               </div>
@@ -286,14 +298,14 @@ export default function ContactBookingTicket({
                   htmlFor="cpNotes"
                   className="block text-[11px] font-extrabold uppercase tracking-wider text-black/80 mb-1"
                 >
-                  Villa, Apartment or Office Details (Optional)
+                  {c.notesLabel}
                 </label>
                 <input
                   id="cpNotes"
                   type="text"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="e.g., 4-bedroom villa windows in Lusail / meeting room glass in West Bay"
+                  placeholder={c.notesPlaceholder}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-black text-sm font-semibold text-[#121118]"
                 />
               </div>
@@ -304,40 +316,40 @@ export default function ContactBookingTicket({
         </div>
 
         {/* Right 5 Cols: Perforated Ticket Stub */}
-        <div className="lg:col-span-5 p-6 sm:p-10 border-t-2 lg:border-t-0 lg:border-l-2 border-dashed border-black/30 flex flex-col justify-between bg-[#f2e8d5]/60">
+        <div className="lg:col-span-5 p-6 sm:p-10 border-t-2 lg:border-t-0 lg:border-s-2 border-dashed border-black/30 flex flex-col justify-between bg-[#f2e8d5]/60">
           <div className="space-y-4">
             <p className="font-mono text-xs font-bold tracking-widest uppercase text-black/70">
-              PRIORITY DISPATCH STUB · +974 31608423
+              {c.stubLabel} <bdi dir="ltr">{SITE_CONFIG.phone.display}</bdi>
             </p>
 
             <div className="p-4 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] space-y-2">
               <p className="font-mono font-extrabold text-[11px] uppercase text-black/60">
-                YOUR SELECTED CONFIGURATION:
+                {c.config}
               </p>
               <p className="font-display font-extrabold text-base text-[#121118]">
-                {primaryService}
+                {serviceTitle(primaryService)}
               </p>
-              {comboService !== 'None (Single Service)' && (
-                <p className="text-xs font-extrabold text-[#f27438]">+ {comboService}</p>
+              {comboService !== NO_COMBO_SERVICE && (
+                <p className="text-xs font-extrabold text-tangerine">+ {serviceTitle(comboService)}</p>
               )}
               <div className="flex items-center justify-between text-xs font-mono font-bold text-black/75 pt-2 border-t border-black/10">
-                <span>Area: {selectedArea}</span>
-                <span>{requestMode.split(' ')[1]} Mode</span>
+                <span>{fmt(c.areaLabel, { area: area(selectedArea) })}</span>
+                <span>{fmt(c.modeLabel, { mode: c.modes[requestMode]?.short ?? '' })}</span>
               </div>
             </div>
 
             <ul className="space-y-2 text-xs font-bold text-black/85">
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
-                <span>Affordable Flat-Rate Pricing — No hidden fees</span>
+                <span>{c.perk1}</span>
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
-                <span>Mobile Home Service &amp; On-Site Villa/Office Teams</span>
+                <span>{c.perk2}</span>
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
-                <span>Open 8:00 AM – 6:00 PM · 7 Days a Week</span>
+                <span>{c.perk3}</span>
               </li>
             </ul>
           </div>
@@ -348,14 +360,14 @@ export default function ContactBookingTicket({
               form="contactPageForm"
               className="w-full py-3.5 px-6 rounded-full bg-[#f27438] hover:bg-[#ff854d] text-[#121118] font-extrabold text-sm border-2 border-black shadow-[4px_4px_0px_#000] transition-transform active:translate-y-0.5 cursor-pointer"
             >
-              Send Request Now 🔥
+              {c.sendNow}
             </button>
 
             <a
               href={SITE_CONFIG.phone.href}
-              className="block w-full py-3.5 px-6 rounded-full bg-[#121118] hover:bg-black/85 text-white font-extrabold text-sm text-center border-2 border-black font-mono"
+              className="block w-full py-3.5 px-6 rounded-full bg-page hover:bg-black/85 text-fg font-extrabold text-sm text-center border-2 border-black font-mono"
             >
-              Call Us! +974 31608423
+              {t.common.callUs} <bdi dir="ltr">{SITE_CONFIG.phone.display}</bdi>
             </a>
           </div>
         </div>

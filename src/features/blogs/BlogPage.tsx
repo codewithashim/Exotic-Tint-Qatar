@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { BLOG_POSTS, BlogPost } from '@/features/blogs/data/blogs-data';
+import { getBlogPosts, type BlogPost } from '@/features/blogs/data/blogs-data';
+import { useI18n } from '@/i18n/I18nProvider';
 
 import BlogSubHeader from './components/sections/BlogSubHeader';
 import BlogArticleReader from './components/sections/BlogArticleReader';
@@ -23,7 +24,9 @@ export default function BlogPage({ slug }: BlogPageProps) {
   const { navigate, openBlogPost } = useSiteNavigation();
   const [selectedCategory, setCategory] = useState<string>(BLOG_CATEGORIES[0]);
   const [searchQuery, setSearchQuery] = useState('');
-  const activePost: BlogPost | undefined = slug ? getBlogPostBySlug(slug) : undefined;
+  const { locale } = useI18n();
+  const BLOG_POSTS = getBlogPosts(locale);
+  const activePost: BlogPost | undefined = slug ? getBlogPostBySlug(slug, locale) : undefined;
 
   // Apply `?category=` (set when leaving an article via a category tab) after hydration,
   // so the page itself stays fully static / server-rendered.

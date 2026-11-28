@@ -3,6 +3,7 @@
 import { X } from 'lucide-react';
 import { ASSETS } from '@/config/assets';
 import type { ReelSlide } from '@/features/home/data/reels-data';
+import { useI18n } from '@/i18n/I18nProvider';
 
 interface ReelFullscreenModalProps {
   reel: ReelSlide;
@@ -18,9 +19,13 @@ export default function ReelFullscreenModal({
   onSelectService,
   onQuickBookService,
 }: ReelFullscreenModalProps) {
+  const { t } = useI18n();
   return (
     <div
       onClick={() => onClose()}
+      role="dialog"
+      aria-modal="true"
+      aria-label={fullscreenReel.title}
       className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4"
     >
       <div
@@ -47,10 +52,10 @@ export default function ReelFullscreenModal({
               />
             </div>
             <div>
-              <p className="font-display font-extrabold text-sm text-white">
+              <p className="font-display font-extrabold text-sm text-fg">
                 Exotic Tint Qatar
               </p>
-              <p className="font-mono text-[10px] text-[#d9f941]">
+              <p className="font-mono text-[10px] text-lime">
                 📍 {fullscreenReel.location}
               </p>
             </div>
@@ -58,6 +63,7 @@ export default function ReelFullscreenModal({
           <button
             type="button"
             onClick={() => onClose()}
+            aria-label={t.home.reels.close}
             className="w-9 h-9 rounded-full bg-white text-[#121118] border-2 border-black flex items-center justify-center font-extrabold cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -72,10 +78,10 @@ export default function ReelFullscreenModal({
           >
             {fullscreenReel.badgeText}
           </span>
-          <h3 className="font-display font-extrabold text-xl text-white leading-tight">
+          <h3 className="font-display font-extrabold text-xl text-fg leading-tight">
             {fullscreenReel.title}
           </h3>
-          <p className="text-xs text-slate-200 leading-relaxed">{fullscreenReel.caption}</p>
+          <p className="text-xs text-fg-soft leading-relaxed">{fullscreenReel.caption}</p>
 
           <div className="grid grid-cols-2 gap-2.5 pt-2">
             <button
@@ -87,7 +93,7 @@ export default function ReelFullscreenModal({
               }}
               className="py-3 px-4 rounded-xl bg-[#f27438] text-[#121118] font-display font-extrabold text-xs border-2 border-black shadow-[3px_3px_0px_#000] cursor-pointer"
             >
-              Book in 60s 🔥
+              {t.common.bookIn60Short} 🔥
             </button>
             <button
               type="button"
@@ -98,7 +104,7 @@ export default function ReelFullscreenModal({
               }}
               className="py-3 px-4 rounded-xl bg-[#d9f941] text-[#121118] font-display font-extrabold text-xs border-2 border-black shadow-[3px_3px_0px_#000] cursor-pointer"
             >
-              View Service Page →
+              {t.home.reels.viewServicePage} <span className="inline-block rtl:-scale-x-100">→</span>
             </button>
           </div>
         </div>

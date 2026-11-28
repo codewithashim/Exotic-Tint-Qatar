@@ -2,6 +2,7 @@
 
 import { type EstimatorOption } from '@/features/services/data/services-data';
 import type { ServiceDetail } from '@/features/services/data/services-data';
+import { useI18n } from '@/i18n/I18nProvider';
 
 interface ServiceScopeEstimatorProps {
   service: ServiceDetail;
@@ -17,25 +18,26 @@ export default function ServiceScopeEstimator({
   setSelectedEstIdx,
   activeEst,
 }: ServiceScopeEstimatorProps) {
+  const { t, fmt } = useI18n();
+  const d = t.services.detail;
   return (
     <section className="max-w-6xl mx-auto px-4 sm:px-6">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-stretch">
-        {/* Left: Smart Project Scope & Time Estimator */}
-        <div className="lg:col-span-6 rounded-3xl bg-[#1a1922] border-2 border-black shadow-[6px_6px_0px_#000] p-6 sm:p-8 flex flex-col justify-between space-y-6">
+        {/* Start: project scope & time estimator */}
+        <div data-reveal="start" className="lg:col-span-6 rounded-3xl bg-surface border-2 border-black shadow-[6px_6px_0px_#000] p-6 sm:p-8 flex flex-col justify-between space-y-6">
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-2">
               <span className="px-3 py-1 rounded bg-[#d9f941] text-[#121118] font-mono font-extrabold text-xs border border-black">
-                SMART PROJECT CALCULATOR
+                {d.calcBadge}
               </span>
-              <span className="text-xs font-mono text-slate-400">Flat-Rate Pricing</span>
+              <span className="text-xs font-mono text-fg-muted">{d.flatRate}</span>
             </div>
 
-            <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-white">
+            <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-fg">
               {service.estimatorTitle}
             </h2>
-            <p className="text-xs sm:text-sm text-slate-300">
-              Select your project size below to see estimated installation time, recommended
-              package, and coverage details:
+            <p className="text-xs sm:text-sm text-fg-dim">
+              {d.calcIntro}
             </p>
 
             {/* Scope Selector Buttons */}
@@ -47,10 +49,11 @@ export default function ServiceScopeEstimator({
                     key={opt.id}
                     type="button"
                     onClick={() => setSelectedEstIdx(idx)}
-                    className={`w-full p-4 rounded-2xl border-2 border-black text-left transition-all cursor-pointer flex items-center justify-between gap-3 ${
+                    aria-pressed={isCurrent}
+                    className={`w-full p-4 rounded-2xl border-2 border-black text-start transition-all cursor-pointer flex items-center justify-between gap-3 ${
                       isCurrent
                         ? 'bg-[#f27438] text-[#121118] shadow-[4px_4px_0px_#000]'
-                        : 'bg-[#121118] text-slate-200 hover:border-white/30'
+                        : 'bg-page text-fg-soft hover:border-fg/30'
                     }`}
                   >
                     <div>
@@ -59,18 +62,18 @@ export default function ServiceScopeEstimator({
                       </p>
                       <p
                         className={`text-xs font-mono mt-0.5 ${
-                          isCurrent ? 'text-black/85 font-bold' : 'text-slate-400'
+                          isCurrent ? 'text-black/85 font-bold' : 'text-fg-muted'
                         }`}
                       >
-                        Est. Time: {opt.duration}
+                        {fmt(d.estTime, { duration: opt.duration })}
                       </p>
                     </div>
                     <span
                       className={`px-2.5 py-1 rounded-full text-[11px] font-mono font-extrabold border border-black shrink-0 ${
-                        isCurrent ? 'bg-white text-black' : 'bg-[#1a1922] text-[#d9f941]'
+                        isCurrent ? 'bg-white text-black' : 'bg-surface text-lime'
                       }`}
                     >
-                      {isCurrent ? 'Selected ✓' : 'Select'}
+                      {isCurrent ? d.selected : d.select}
                     </span>
                   </button>
                 );
@@ -78,20 +81,20 @@ export default function ServiceScopeEstimator({
             </div>
 
             {/* Active Scope Details Output */}
-            <div className="p-5 rounded-2xl bg-[#121118] border-2 border-black space-y-2.5">
+            <div className="p-5 rounded-2xl bg-page border-2 border-black space-y-2.5">
               <div className="flex items-center justify-between text-xs font-mono">
-                <span className="text-slate-400">ESTIMATED DURATION:</span>
-                <span className="text-[#d9f941] font-extrabold">{activeEst.duration}</span>
+                <span className="text-fg-muted">{d.estDuration}</span>
+                <span className="text-lime font-extrabold">{activeEst.duration}</span>
               </div>
               <div className="flex items-center justify-between text-xs font-mono">
-                <span className="text-slate-400">RECOMMENDED SPEC:</span>
-                <span className="text-[#6ee7b7] font-extrabold">{activeEst.popularFilm}</span>
+                <span className="text-fg-muted">{d.recommendedSpec}</span>
+                <span className="text-mint font-extrabold">{activeEst.popularFilm}</span>
               </div>
-              <div className="pt-2 border-t border-white/10">
-                <p className="text-xs text-slate-300">
-                  <strong className="text-white">Coverage:</strong> {activeEst.coverage}
+              <div className="pt-2 border-t border-fg/10">
+                <p className="text-xs text-fg-dim">
+                  <strong className="text-fg">{d.coverage}</strong> {activeEst.coverage}
                 </p>
-                <p className="text-xs text-[#f27438] font-semibold mt-1">
+                <p className="text-xs text-tangerine font-semibold mt-1">
                   ★ {activeEst.benefitSummary}
                 </p>
               </div>
@@ -102,22 +105,21 @@ export default function ServiceScopeEstimator({
             href="#service-booking-ticket"
             className="w-full py-3.5 px-6 rounded-full bg-[#d9f941] hover:bg-[#e5ff54] text-[#121118] font-display font-extrabold text-xs sm:text-sm text-center border-2 border-black shadow-[4px_4px_0px_#000] transition-colors"
           >
-            Lock In “{activeEst.label}” &amp; Get Free Estimate →
+            {fmt(d.lockIn, { label: activeEst.label })} <span className="inline-block rtl:-scale-x-100">→</span>
           </a>
         </div>
 
-        {/* Right: Technical Comparison Table */}
-        <div className="lg:col-span-6 rounded-3xl bg-[#f7efe1] text-[#121118] border-2 border-black shadow-[6px_6px_0px_#000] p-6 sm:p-8 flex flex-col justify-between space-y-6">
+        {/* End: technical comparison table */}
+        <div data-reveal="end" className="lg:col-span-6 rounded-3xl bg-[#f7efe1] text-[#121118] border-2 border-black shadow-[6px_6px_0px_#000] p-6 sm:p-8 flex flex-col justify-between space-y-6">
           <div>
-            <span className="px-3 py-1 rounded bg-[#121118] text-white font-mono font-extrabold text-xs">
-              SIDE-BY-SIDE PROOF
+            <span className="px-3 py-1 rounded bg-page text-fg font-mono font-extrabold text-xs">
+              {d.proofBadge}
             </span>
             <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-[#121118] mt-3">
-              Exotic Tint Qatar vs. Ordinary Films
+              {d.proofTitle}
             </h2>
             <p className="text-xs sm:text-sm font-medium text-black/75 mt-1">
-              See why villa owners and businesses in Doha trust our premium
-              materials:
+              {d.proofIntro}
             </p>
 
             <div className="mt-6 space-y-3">
