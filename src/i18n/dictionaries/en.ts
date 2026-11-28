@@ -286,6 +286,66 @@ export const en = {
       reviewUs: 'Review Us On:',
       verified: 'Verified Client',
     },
+    howItWorks: {
+      badge: 'THE EXOTIC PROCESS',
+      title: 'How It',
+      titleAccent: 'Works',
+      intro: 'Scroll to roll the film — four steps from your first message to your warranty.',
+      sceneLabel:
+        '3D animation: a roll of window film travels along a track, unrolling tinted film, and lights up four steps — a phone, film samples, a window being squeegeed and a warranty shield.',
+      stepLabel: 'Step {num}',
+      steps: [
+        { title: 'Message or Call', body: 'Tell us about your villa, office or shop — sun control, privacy, smart film or surface protection.' },
+        { title: 'Free Site Survey', body: 'We measure on site and show real film samples on your own glass.' },
+        { title: 'Precision Install', body: 'Furniture covered, glass deep-cleaned, film fitted bubble-free.' },
+        { title: 'Warranty Handover', body: 'We inspect every edge with you and hand over your written warranty.' },
+      ],
+      cta: 'Book a Free Survey',
+      whatsapp: 'Chat on WhatsApp',
+      whatsappMessage: 'Hi Exotic Tint Qatar! I’d like to book a free site survey.',
+    },
+    smartGlass: {
+      badge: 'SWITCHABLE PRIVACY GLASS',
+      title: 'Smart',
+      titleAccent: 'Glass',
+      intro:
+        'Switch your glass from clear to frosted at the touch of a button — instant privacy for meeting rooms, offices, clinics, bathrooms and villas.',
+      sceneLabel: '3D meeting room behind a smart-film glass partition that switches between clear and frosted.',
+      switchLabel: 'Smart film power',
+      on: 'Power ON',
+      off: 'Power OFF',
+      clear: 'Clear',
+      private: 'Private',
+      hint: 'Flip the switch to try it',
+      points: [
+        'Applied to your existing glass — no glass replacement',
+        'Switch or remote control, chosen per project',
+        'Meeting rooms, clinics, bathrooms & villa partitions',
+      ],
+      cta: 'Explore Smart Film',
+    },
+    surface: {
+      badge: 'MARBLE · STEEL · WOOD',
+      title: 'Surface',
+      titleAccent: 'Protection',
+      intro:
+        'Optically clear film that guards kitchen islands, tables, lift panels and joinery against scratches, stains and acid etching.',
+      sceneLabel:
+        '3D countertop with clear protection film: coffee drops bead off and light scratches fade; without the film they stain and scratch the surface.',
+      finishLabel: 'Surface',
+      finishes: { marble: 'Marble', steel: 'Steel', wood: 'Wood' },
+      filmLabel: 'Protection film',
+      filmOn: 'Film ON',
+      filmOff: 'Film OFF',
+      statusOn: 'Protected — spills bead off, light scratches fade',
+      statusOff: 'Unprotected — spills stain, keys scratch',
+      points: [
+        'Stops acid etching from lemon, vinegar & coffee',
+        'Self-healing top layer — light scratches fade',
+        'Gloss or matte finish to match your surface',
+      ],
+      cta: 'Explore Surface Protection',
+    },
   },
 
 
