@@ -7,10 +7,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
  * Three.js scenes are client-only and code-split: the `three` chunk is downloaded only when a
  * 3D section gets close to the viewport (see `SceneViewport`), never during the initial page load.
  */
-export const HowItWorksScene = dynamic(() => import('./HowItWorksScene'), { ssr: false });
 export const SmartGlassScene = dynamic(() => import('./SmartGlassScene'), { ssr: false });
-export const SurfaceProtectionScene = dynamic(() => import('./SurfaceProtectionScene'), { ssr: false });
-export type { SurfaceFinish } from './SurfaceProtectionScene';
 
 interface SceneViewportProps {
   /** Accessible description of the visual (the canvas itself is aria-hidden). */
