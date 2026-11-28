@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Check, MessageCircle, RotateCcw, Ruler, ShieldCheck, Sparkles, type LucideIcon } from 'lucide-react';
 import WhatsAppIcon from '@/components/ui/WhatsAppIcon';
 import { HOME_SECTIONS } from '@/config/routes';
 import { whatsappLink } from '@/config/site';
+import { useAutoplayAllowed } from '@/hooks/use-autoplay-allowed';
 import { useI18n } from '@/i18n/I18nProvider';
 
 
@@ -168,16 +169,6 @@ const VISUALS = [ChatVisual, SurveyVisual, InstallVisual, WarrantyVisual];
 /** How long each step stays on screen while autoplaying (ms). */
 const STEP_DURATION = 6500;
 
-const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
-const subscribeMotion = (onChange: () => void) => {
-  const mq = window.matchMedia(REDUCED_MOTION);
-  mq.addEventListener('change', onChange);
-  return () => mq.removeEventListener('change', onChange);
-};
-/** Autoplay only when the user hasn't asked for reduced motion (off during SSR). */
-const useAutoplay = () =>
-  useSyncExternalStore(subscribeMotion, () => !window.matchMedia(REDUCED_MOTION).matches, () => false);
-
 /** Dark stage that frames an illustration, with a soft glow in the step's accent colour. */
 function Stage({ step, className = '' }: { step: number; className?: string }) {
   const Visual = VISUALS[step];
@@ -207,7 +198,7 @@ export default function HowItWorksSection() {
   const [active, setActive] = useState(0);
   const [inView, setInView] = useState(false);
   const [hovering, setHovering] = useState(false);
-  const autoplay = useAutoplay();
+  const autoplay = useAutoplayAllowed();
 
   useEffect(() => {
     const el = sectionRef.current;

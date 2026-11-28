@@ -225,7 +225,8 @@ export const en = {
       titleAccent: 'In Motion',
       intro:
         'Short studio & on-site clips from Doha, Lusail, and The Pearl—so you can see how our nano-ceramic window tints, marble protection film, and sofa nano coating perform before you book.',
-      follow: 'Follow @exotictintqatar',
+      follow: 'Follow on Instagram',
+      playlist: 'All reels',
       prev: 'Previous Reel',
       next: 'Next Reel',
       views: '{views} views',

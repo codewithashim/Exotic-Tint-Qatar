@@ -15,7 +15,7 @@ import { absoluteAssetUrl } from '@/lib/seo/canonical';
 import { SEO_CONFIG } from '@/lib/seo/config';
 import { languageAlternates, localizedUrl, resolveRobots } from '@/lib/seo/metadata';
 import { jsonLdGraph, localBusinessSchema, websiteSchema } from '@/lib/seo/structured-data';
-import { THEME_BOOTSTRAP, THEME_COLORS } from '@/theme/config';
+import { DEFAULT_THEME, THEME_BOOTSTRAP, THEME_COLORS } from '@/theme/config';
 import '../globals.css';
 
 // Self-hosted by next/font: no render-blocking third-party stylesheet, no layout shift on swap.
@@ -120,11 +120,9 @@ export async function generateMetadata({ params }: Omit<RootLayoutProps, 'childr
 }
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: dark)', color: THEME_COLORS.dark },
-    { media: '(prefers-color-scheme: light)', color: THEME_COLORS.light },
-  ],
-  colorScheme: 'dark light',
+  // Light is the default theme; ThemeToggle updates this meta when the visitor switches.
+  themeColor: THEME_COLORS[DEFAULT_THEME],
+  colorScheme: 'light dark',
 };
 
 export default async function RootLayout({ children, params }: RootLayoutProps) {
