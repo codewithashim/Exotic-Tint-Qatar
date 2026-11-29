@@ -58,9 +58,10 @@ const FONT_VARIABLES = [fontDisplay, fontSans, fontMono, fontArabicDisplay, font
   .join(' ');
 
 /**
- * Runs before first paint: marks the document so `[data-reveal]` elements start hidden and can be
- * revealed by GSAP. Skipped for reduced-motion users. A 2.5s failsafe removes the class even if
- * JavaScript never boots, so content can never stay invisible.
+ * Runs before first paint: marks the document so the hero's secondary elements (badges, tagline,
+ * CTAs, stats) start hidden for their GSAP entrance. Headline and page content are never hidden.
+ * Skipped for reduced-motion users. A 2.5s failsafe removes the class even if JavaScript never
+ * boots, so nothing can stay invisible.
  */
 const MOTION_BOOTSTRAP = `(function(){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;var d=document.documentElement;d.classList.add('gsap-pending');setTimeout(function(){d.classList.remove('gsap-pending')},2500)}catch(e){}})();`;
 
@@ -99,6 +100,11 @@ export async function generateMetadata({ params }: Omit<RootLayoutProps, 'childr
     category: 'Home & Commercial Services',
     robots: resolveRobots(),
     formatDetection: { telephone: false, email: false, address: false },
+    // Search Console / Bing Webmaster Tools ownership tags (only when configured).
+    verification: {
+      ...(SEO_CONFIG.verification.google ? { google: SEO_CONFIG.verification.google } : {}),
+      ...(SEO_CONFIG.verification.bing ? { other: { 'msvalidate.01': SEO_CONFIG.verification.bing } } : {}),
+    },
     alternates: { canonical: localizedUrl('/', locale), languages: languageAlternates('/') },
     // Icons come from file conventions: app/favicon.ico and app/icon.png.
     openGraph: {

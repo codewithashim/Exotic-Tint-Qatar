@@ -69,6 +69,10 @@ export interface ServiceDetail {
   shortTitle: string;
   title: string;
   seoHeadline: string;
+  /** Search-result title when `seoHeadline` (the H1) is longer than ~60 characters. */
+  metaTitle?: string;
+  /** Search-result description when `desc` is longer than ~155 characters. */
+  metaDescription?: string;
   heroSubheadline: string;
   desc: string;
   longDescription: string;
@@ -118,6 +122,8 @@ export const ALL_SERVICES: ServiceDetail[] = [
     shortTitle: 'Sun Control Film',
     title: 'Sun Control Window Film',
     seoHeadline: 'Sun Control Window Film Qatar – Commercial & Residential Window Tinting',
+    metaTitle: 'Window Tinting Qatar – Sun Control Film for Homes & Offices',
+    metaDescription: 'Ceramic sun control window film in Qatar that cuts heat, glare and UV while keeping your view. For villas, apartments, offices and towers. Free site survey.',
     heroSubheadline:
       'Cooler rooms, lower AC bills and daytime privacy for villas, apartments, offices and commercial towers — without losing your view.',
     desc: 'Sun control window film for homes and businesses in Qatar: ceramic heat-rejection films, one-way daytime privacy, glare control and UV protection for villas, apartments, offices and towers.',
@@ -303,6 +309,7 @@ export const ALL_SERVICES: ServiceDetail[] = [
     shortTitle: 'Surface Protection',
     title: 'Surface Protection Film',
     seoHeadline: 'Surface Protection Film Qatar – Marble, Stone, Stainless Steel & Wood',
+    metaTitle: 'Marble & Surface Protection Film Qatar – Stone, Steel, Wood',
     heroSubheadline:
       'Clear protective film that guards marble, stone, stainless steel, wood, furniture and architectural surfaces against scratches, stains and etching.',
     desc: 'Clear surface protection film for marble, stone, stainless steel, wood, furniture and architectural surfaces in homes, hotels and offices across Qatar.',
@@ -476,6 +483,7 @@ export const ALL_SERVICES: ServiceDetail[] = [
     shortTitle: 'Frosted & Decorative',
     title: 'Frosted & Decorative Film',
     seoHeadline: 'Frosted & Decorative Window Film Qatar – Privacy & Custom Designs',
+    metaTitle: 'Frosted & Decorative Window Film Qatar – Privacy Designs',
     heroSubheadline:
       'Frosted glass privacy, decorative patterns and custom-cut logos for office partitions, doors, bathrooms and villa entrances.',
     desc: 'Frosted and decorative window film for privacy and style: frosted glass finishes, privacy bands, patterns and custom-cut logos for offices and homes in Qatar.',
@@ -638,6 +646,7 @@ export const ALL_SERVICES: ServiceDetail[] = [
     shortTitle: 'Fabric Nano Coating',
     title: 'Fabric Nano Coating',
     seoHeadline: 'Fabric Nano Coating Qatar – Water & Stain Protection for Sofas & Carpets',
+    metaTitle: 'Fabric Nano Coating Qatar – Sofa & Carpet Stain Protection',
     heroSubheadline:
       'Invisible water and stain protection for sofas, Majlis seating, dining chairs, curtains and carpets — spills bead up and wipe away.',
     desc: 'Fabric nano coating for sofas, Majlis seating, chairs, curtains and carpets in Qatar: invisible water, stain and surface protection applied at your home.',
@@ -795,6 +804,7 @@ export const ALL_SERVICES: ServiceDetail[] = [
     shortTitle: 'Wallpaper & Walls',
     title: 'Wallpaper & Wall Finishing',
     seoHeadline: 'Wallpaper Installation Qatar – Premium Wallpaper & Decorative Walls',
+    metaTitle: 'Wallpaper Installation Qatar – Premium Decorative Walls',
     heroSubheadline:
       'Premium wallpaper and decorative wall solutions for villas, Majlis rooms, bedrooms, offices and hospitality spaces.',
     desc: 'Premium wallpaper supply and installation and decorative wall finishing for homes, Majlis rooms, offices and hotels across Qatar.',
@@ -1089,6 +1099,7 @@ export const ALL_SERVICES: ServiceDetail[] = [
     shortTitle: 'Safety & Security',
     title: 'Safety & Security Film',
     seoHeadline: 'Safety & Security Window Film Qatar – Glass Shatter Protection',
+    metaTitle: 'Safety & Security Window Film Qatar – Shatter Protection',
     heroSubheadline:
       'Glass safety film that holds broken glass together — reducing injury risk and making windows harder to break through.',
     desc: 'Safety and security window film for homes, schools, offices and shops in Qatar: holds shattered glass together and helps protect against break-ins.',

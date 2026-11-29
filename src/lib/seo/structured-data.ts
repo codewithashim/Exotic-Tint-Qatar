@@ -4,6 +4,7 @@ import { SITE_CONFIG } from '@/config/site';
 import type { BlogPost } from '@/features/blogs';
 import {
   SERVICE_CATEGORY_LABELS,
+  getServices,
   type ServiceDetail,
 } from '@/features/services/data/services-data';
 import { DEFAULT_LOCALE, type Locale } from '@/i18n/config';
@@ -47,11 +48,16 @@ function areaServed(): JsonLdNode[] {
   ];
 }
 
-/** The business itself. Rendered once, site-wide. */
+/**
+ * The business itself. Rendered once, site-wide.
+ * `HomeAndConstructionBusiness` is the closest schema.org LocalBusiness subtype for window film,
+ * surface protection and wallpaper installers (there is no window-tinting type).
+ */
 export function localBusinessSchema(locale: Locale = DEFAULT_LOCALE): JsonLdNode {
   const sameAs = getVerifiedSocialProfiles();
+  const services = getServices(locale);
   return {
-    '@type': 'LocalBusiness',
+    '@type': 'HomeAndConstructionBusiness',
     '@id': BUSINESS_ID,
     name: SITE_CONFIG.name,
     description: getDictionary(locale).meta.defaultDescription,
@@ -69,6 +75,19 @@ export function localBusinessSchema(locale: Locale = DEFAULT_LOCALE): JsonLdNode
         closes: SITE_CONFIG.hours.closes,
       },
     ],
+    // What the business offers, each linked to its service page entity.
+    hasOfferCatalog: {
+      '@type': 'OfferCatalog',
+      name: getDictionary(locale).seo.servicesCrumb,
+      itemListElement: services.map((service) => ({
+        '@type': 'Offer',
+        itemOffered: {
+          '@type': 'Service',
+          '@id': `${localizedUrl(ROUTES.service(service.slug), locale)}#service`,
+          name: service.title,
+        },
+      })),
+    },
     ...(sameAs.length ? { sameAs } : {}),
   };
 }
@@ -140,7 +159,7 @@ export function blogPostingSchema(post: BlogPost, locale: Locale = DEFAULT_LOCAL
     url,
     mainEntityOfPage: url,
     image: imageObject(post.image, post.alt),
-    ...(datePublished ? { datePublished } : {}),
+    ...(datePublished ? { datePublished, dateModified: toIsoDate(post.updatedAt) ?? datePublished } : {}),
     articleSection: post.category,
     inLanguage: locale,
     // Articles are credited to an in-house team, not a named person.
@@ -178,6 +197,30 @@ export function collectionPageSchema(input: {
         url: localizedUrl(item.path, locale),
       })),
     },
+  };
+}
+
+/**
+ * FAQPage for a page whose questions AND answers are visible in its HTML (answers may be
+ * collapsed, but must be rendered). Google only shows FAQ rich results for a few site types, but
+ * the markup still helps search and AI answers understand the Q&A.
+ */
+export function faqPageSchema(
+  faqs: readonly { q: string; a: string }[],
+  path: string,
+  locale: Locale = DEFAULT_LOCALE
+): JsonLdNode {
+  const url = localizedUrl(path, locale);
+  return {
+    '@type': 'FAQPage',
+    '@id': `${url}#faq`,
+    url,
+    inLanguage: locale,
+    mainEntity: faqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.q,
+      acceptedAnswer: { '@type': 'Answer', text: faq.a },
+    })),
   };
 }
 

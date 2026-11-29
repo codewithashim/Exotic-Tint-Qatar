@@ -13,8 +13,8 @@ export const SEO_CONFIG = {
   ogLocale: 'en_QA',
   defaultTitle: `${SITE_CONFIG.name} | Nano-Ceramic Window Tinting & Surface Protection in Doha`,
   titleSuffix: ` | ${SITE_CONFIG.name}`,
-  /** Titles longer than this (including the suffix) are rendered without the suffix. */
-  maxTitleLength: 70,
+  /** Titles longer than this (including the suffix) are rendered without the suffix (~Google's display width). */
+  maxTitleLength: 60,
   maxDescriptionLength: 160,
   defaultDescription: SITE_CONFIG.description,
   defaultImage: {
@@ -25,6 +25,14 @@ export const SEO_CONFIG = {
   themeColor: '#121118',
   /** Cities shown in the site's service-area content. Used for `areaServed`. */
   areaServed: ['Doha', 'Lusail', 'The Pearl-Qatar', 'West Bay', 'Al Rayyan', 'Al Wakrah'],
+  /**
+   * Search engine ownership tokens (the `content` value of their verification meta tag), read at
+   * build time. Empty values emit nothing. Set them in the deployment environment.
+   */
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION?.trim() || undefined,
+    bing: process.env.BING_SITE_VERIFICATION?.trim() || undefined,
+  },
 } as const;
 
 /**

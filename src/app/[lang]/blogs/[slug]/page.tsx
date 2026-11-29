@@ -29,8 +29,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const post = getBlogPostBySlug((await params).slug, locale);
   if (!post) return notFoundMetadata(locale);
   return buildPageMetadata({
-    title: post.title,
-    description: post.excerpt,
+    title: post.metaTitle ?? post.title,
+    description: post.metaDescription ?? post.excerpt,
     path: ROUTES.blogPost(post.slug),
     image: { url: post.image, alt: post.alt },
     type: 'article',

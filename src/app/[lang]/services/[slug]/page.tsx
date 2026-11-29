@@ -14,6 +14,7 @@ import {
   breadcrumbSchema,
   breadcrumbTrail,
   jsonLdGraph,
+  faqPageSchema,
   serviceSchema,
 } from '@/lib/seo/structured-data';
 
@@ -33,9 +34,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const service = getServiceBySlug((await params).slug, locale);
   if (!service) return notFoundMetadata(locale);
   return buildPageMetadata({
-    // Matches the page's H1.
-    title: service.seoHeadline,
-    description: service.desc,
+    // The H1 (`seoHeadline`) unless a shorter search title is set.
+    title: service.metaTitle ?? service.seoHeadline,
+    description: service.metaDescription ?? service.desc,
     path: ROUTES.service(service.slug),
     image: { url: service.image, alt: service.alt },
     locale,
@@ -60,7 +61,8 @@ export default async function Page({ params }: PageProps) {
               { name: service.title, path: ROUTES.service(service.slug) }
             ),
             locale
-          )
+          ),
+          faqPageSchema(service.faqs, ROUTES.service(service.slug), locale)
         )}
       />
       {/* `key` resets simulator/estimator/booking state when switching services. */}
