@@ -48,6 +48,7 @@ export default function ServiceFaqAccordion({ service }: ServiceFaqAccordionProp
                   type="button"
                   onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
                   aria-expanded={isOpen}
+                  aria-controls={`service-faq-${idx}`}
                   className="w-full p-4 sm:p-5 text-start flex items-center justify-between gap-4 font-display font-extrabold text-sm sm:text-base text-fg hover:text-lime transition-colors cursor-pointer"
                 >
                   <span>{faq.q}</span>
@@ -57,11 +58,14 @@ export default function ServiceFaqAccordion({ service }: ServiceFaqAccordionProp
                     }`}
                   />
                 </button>
-                {isOpen && (
-                  <div className="px-4 sm:px-5 pb-5 text-xs sm:text-sm text-fg-dim leading-relaxed border-t border-fg/10 pt-3">
-                    {faq.a}
-                  </div>
-                )}
+                {/* Always in the HTML (crawlable), only shown when open. */}
+                <div
+                  id={`service-faq-${idx}`}
+                  hidden={!isOpen}
+                  className="px-4 sm:px-5 pb-5 text-xs sm:text-sm text-fg-dim leading-relaxed border-t border-fg/10 pt-3"
+                >
+                  {faq.a}
+                </div>
               </div>
             );
           })}

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { preload } from 'react-dom';
-import { ArrowUpRight, Pause, Phone, Play } from 'lucide-react';
+import { ArrowUpRight, Phone } from 'lucide-react';
 import { ASSETS } from '@/config/assets';
 import SiteLink from '@/components/ui/SiteLink';
 import { ROUTES } from '@/config/routes';
@@ -11,8 +11,24 @@ import { useServices } from '@/features/services';
 import { useI18n } from '@/i18n/I18nProvider';
 import { MOTION_QUERIES, gsap, inlineX, useGSAP } from '@/lib/gsap';
 
-/** Poster shown until the video plays (and the LCP image). */
-const HERO_POSTER = ASSETS.services.residential;
+/** Still shown until (or instead of) the video. It is the LCP element, so it is responsive. */
+const HERO_POSTER = ASSETS.hero.poster1024;
+const HERO_POSTER_SRCSET = `${ASSETS.hero.poster640} 640w, ${ASSETS.hero.poster768} 768w, ${ASSETS.hero.poster1024} 1024w`;
+const HERO_POSTER_SIZES = '100vw';
+
+/**
+ * The 2.5 MB background video is optional decoration. It is only fetched after the page has
+ * loaded (so it never competes with the LCP image), on screens >= 768px, and not on slow or
+ * data-saver connections, or with reduced motion. Everyone else keeps the still image.
+ */
+function shouldLoadHeroVideo(): boolean {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+  if (!window.matchMedia('(min-width: 768px)').matches) return false;
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } })
+    .connection;
+  if (connection?.saveData) return false;
+  return !['slow-2g', '2g', '3g'].includes(connection?.effectiveType ?? '');
+}
 
 /**
  * Full-screen video hero with headline, primary CTAs and headline stats.
@@ -22,21 +38,37 @@ const HERO_POSTER = ASSETS.services.residential;
  * inline-start side (mirrored in Arabic) → body → CTAs → stat tiles → bottom strip.
  */
 export default function HeroSection() {
-  // The poster is the first thing painted (LCP candidate): fetch it with high priority.
-  preload(HERO_POSTER, { as: 'image', fetchPriority: 'high' });
+  // The poster is the first thing painted (LCP candidate): fetch the right size with high priority.
+  preload(HERO_POSTER, {
+    as: 'image',
+    fetchPriority: 'high',
+    imageSrcSet: HERO_POSTER_SRCSET,
+    imageSizes: HERO_POSTER_SIZES,
+  });
   const { t, fmt, locale } = useI18n();
   const services = useServices();
   const h = t.home.hero;
   const rootRef = useRef<HTMLElement>(null);
-  const heroVideoRef = useRef<HTMLVideoElement | null>(null);
-  // Mirrors the <video> element's real state via its play/pause events.
-  const [heroVideoPlaying, setHeroVideoPlaying] = useState(true);
+  /** Video source, set only once the page has loaded and the device qualifies. */
+  const [videoSrc, setVideoSrc] = useState<string | undefined>(undefined);
+  /** True once the video is actually playing — it then fades in over the still. */
+  const [videoPlaying, setVideoPlaying] = useState(false);
 
-  // Respect "reduce motion": keep the still poster instead of an autoplaying video.
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      heroVideoRef.current?.pause();
-    }
+    let idle = 0;
+    const start = () => {
+      const run = () => shouldLoadHeroVideo() && setVideoSrc(ASSETS.videos.heroStudio);
+      idle = window.requestIdleCallback
+        ? window.requestIdleCallback(run, { timeout: 3000 })
+        : window.setTimeout(run, 1200);
+    };
+    if (document.readyState === 'complete') start();
+    else window.addEventListener('load', start, { once: true });
+    return () => {
+      window.removeEventListener('load', start);
+      if (window.cancelIdleCallback) window.cancelIdleCallback(idle);
+      else clearTimeout(idle);
+    };
   }, []);
 
   useGSAP(
@@ -52,15 +84,11 @@ export default function HeroSection() {
         gsap
           .timeline({ defaults: { ease: 'power3.out', duration: 0.9 } })
           // Media stays visible (it is the LCP element) and only settles in scale.
-          .fromTo(q('video'), { scale: 1.08 }, { scale: 1, duration: 1.6, ease: 'power2.out' }, 0)
+          .fromTo(q('[data-hero-media]'), { scale: 1.08 }, { scale: 1, duration: 1.6, ease: 'power2.out' }, 0)
           .fromTo(q('[data-hero="badge"]'), { autoAlpha: 0, y: -16 }, { autoAlpha: 1, y: 0, stagger: 0.08, duration: 0.6 }, 0.15)
-          .fromTo(
-            q('[data-hero="line"]'),
-            { autoAlpha: 0, yPercent: 60, clipPath: 'inset(0 0 100% 0)' },
-            { autoAlpha: 1, yPercent: 0, clipPath: 'inset(0 0 0% 0)', stagger: 0.12 },
-            0.3
-          )
-          .fromTo(q('[data-hero="tagline"]'), { autoAlpha: 0, x: inlineX(-48) }, { autoAlpha: 1, x: 0 }, '-=0.55')
+          // Headline lines animate in pure CSS (`.hero-rise`) from first paint, not here: the H1
+          // must never wait for JavaScript, it is a Largest Contentful Paint candidate.
+          .fromTo(q('[data-hero="tagline"]'), { autoAlpha: 0, x: inlineX(-48) }, { autoAlpha: 1, x: 0 }, 0.5)
           .fromTo(q('[data-hero="body"]'), { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0 }, '-=0.6')
           .fromTo(q('[data-hero="cta"]'), { autoAlpha: 0, y: 24, scale: 0.96 }, { autoAlpha: 1, y: 0, scale: 1, stagger: 0.08, duration: 0.7 }, '-=0.55')
           .fromTo(q('[data-hero="stat"]'), { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, stagger: 0.1, duration: 0.7 }, '-=0.45')
@@ -71,35 +99,41 @@ export default function HeroSection() {
     { scope: rootRef, dependencies: [locale], revertOnUpdate: true }
   );
 
-  const toggleHeroVideo = () => {
-    const vid = heroVideoRef.current;
-    if (!vid) return;
-    if (vid.paused) vid.play().catch(() => {});
-    else vid.pause();
-  };
-
   return (
     <section
       ref={rootRef}
       data-theme-scope="dark"
       className="relative w-full min-h-[calc(100dvh-4.25rem)] flex flex-col justify-between overflow-hidden border-b-4 border-black bg-[#07090e]"
     >
-      {/* Full-screen background video (decorative, muted) */}
-      <video
-        ref={heroVideoRef}
-        src={ASSETS.videos.heroStudio}
-        poster={HERO_POSTER}
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="auto"
+      {/* Still image: first paint and LCP. Responsive, high priority. */}
+      <img
+        data-hero-media
+        src={HERO_POSTER}
+        srcSet={HERO_POSTER_SRCSET}
+        sizes={HERO_POSTER_SIZES}
+        alt=""
         aria-hidden="true"
-        tabIndex={-1}
-        onPlay={() => setHeroVideoPlaying(true)}
-        onPause={() => setHeroVideoPlaying(false)}
+        fetchPriority="high"
         className="absolute inset-0 w-full h-full object-cover object-center z-0"
       />
+      {/* Background video (decorative, muted): loaded after the page, fades in once playing. */}
+      {videoSrc && (
+        <video
+          data-hero-media
+          src={videoSrc}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          aria-hidden="true"
+          tabIndex={-1}
+          onPlaying={() => setVideoPlaying(true)}
+          className={`absolute inset-0 w-full h-full object-cover object-center z-0 transition-opacity duration-700 ${
+            videoPlaying ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+      )}
 
       {/* Contrast scrims — the side scrim follows the reading direction (text side is darker). */}
       <div
@@ -137,21 +171,13 @@ export default function HeroSection() {
         <div className="max-w-2xl space-y-5 sm:space-y-6">
           <div className="space-y-2.5">
             <h1 className="font-display font-extrabold text-4xl sm:text-6xl lg:text-[4.6rem] leading-[0.94] tracking-tight text-fg drop-shadow-[0_4px_24px_rgba(0,0,0,0.85)]">
-              <span data-hero="line" className="block">
+              <span data-hero="line" className="hero-rise block">
                 {h.titleLine1}
               </span>
-              <span data-hero="line" className="inline-flex items-center gap-2 sm:gap-3 flex-wrap">
-                <span className="text-lime">{h.titleAccent}</span>
-                <span
-                  aria-hidden="true"
-                  className="inline-flex items-center gap-1 text-tangerine text-xl sm:text-3xl font-mono select-none -translate-y-1 sm:-translate-y-2"
-                >
-                  <span>/</span>
-                  <span>|</span>
-                  <span>\</span>
-                </span>
+              <span data-hero="line" className="hero-rise block text-lime [animation-delay:90ms]">
+                {h.titleAccent}
               </span>
-              <span data-hero="line" className="block text-fg mt-0.5">
+              <span data-hero="line" className="hero-rise block text-fg mt-0.5 [animation-delay:180ms]">
                 {fmt(h.titleLine3, { count: services.length })}
               </span>
             </h1>

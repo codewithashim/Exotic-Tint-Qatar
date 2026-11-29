@@ -28,6 +28,12 @@ export const ASSETS = {
   videos: {
     heroStudio: '/videos/hero-tinting-studio.mp4',
   },
+  /** Hero still (first frame of the studio video's scene), square, in two widths for srcset. */
+  hero: {
+    poster640: '/images/hero/hero-poster-640.webp',
+    poster768: '/images/hero/hero-poster-768.webp',
+    poster1024: '/images/hero/hero-poster-1024.webp',
+  },
   services: {
     commercial: '/images/services/commercial-window-tinting.webp',
     residential: '/images/services/residential-window-tinting.webp',

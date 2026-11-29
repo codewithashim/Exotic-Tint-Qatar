@@ -18,7 +18,11 @@ export interface BlogPost {
     | 'Smart & Safety Glass'
     | 'Wallpaper & Walls';
   title: string;
+  /** Search-result title when `title` (the H1) is longer than ~60 characters. */
+  metaTitle?: string;
   excerpt: string;
+  /** Search-result description when `excerpt` is longer than ~155 characters. */
+  metaDescription?: string;
   readTime: string;
   /** Display date shown on the page, e.g. "March 2026". */
   publishDate: string;
@@ -27,6 +31,8 @@ export interface BlogPost {
    * sitemap. When omitted, the month from `publishDate` is used — never an invented day.
    */
   publishedAt?: string;
+  /** Exact date (ISO 8601) of the last meaningful content update. Emitted as `dateModified`. */
+  updatedAt?: string;
   author: string;
   authorRole: string;
   bgClass: string;
@@ -55,6 +61,8 @@ export const BLOG_POSTS: BlogPost[] = [
     category: 'Commercial Tinting',
     title:
       'Commercial Window Tinting Doha: How Offices & Towers Cut HVAC Cooling Costs by 32%',
+    metaTitle: 'Commercial Window Tinting Doha: Cut Office Cooling Costs',
+    metaDescription: 'How architectural window film reduces heat, hot-spots and monitor glare in Doha offices and glass towers across West Bay and Lusail.',
     excerpt:
       'Floor-to-ceiling glass curtain walls look impressive in West Bay and Lusail, but they create hot-spots and blinding monitor glare. Here is how architectural window films solve both.',
     readTime: '5 Min Read',
@@ -113,6 +121,8 @@ export const BLOG_POSTS: BlogPost[] = [
     category: 'Residential Tinting',
     title:
       'Residential Window Tinting Near Me: Daytime Privacy & Heat Rejection for Qatar Villas',
+    metaTitle: 'Home Window Tinting Qatar: Daytime Privacy & Heat Rejection',
+    metaDescription: 'Open your villa curtains in Lusail, Al Kheesa or Al Rayyan without neighbours seeing in or the sun fading your carpets. A guide to residential window film.',
     excerpt:
       'Want to open your villa curtains in Lusail, Al Kheesa, or Al Rayyan without neighbors seeing inside—or the desert sun fading your silk carpets? Read our complete home tinting guide.',
     readTime: '4 Min Read',
@@ -171,6 +181,8 @@ export const BLOG_POSTS: BlogPost[] = [
     category: 'Frosted Film Designs',
     title:
       '2026 Guide to Customized Cut Frosted Film Designs for Doha Offices & Homes',
+    metaTitle: 'Custom Cut Frosted Film Designs for Doha Offices & Homes',
+    metaDescription: 'CNC-cut logos for glass meeting rooms and botanical or geometric privacy patterns for villa entrances: how custom frosted film transforms plain glass.',
     excerpt:
       'From CNC-cut corporate logos on glass meeting rooms to botanical & geometric privacy patterns for villa entrances—see how custom frosted film transforms plain glass.',
     readTime: '3 Min Read',
@@ -224,6 +236,8 @@ export const BLOG_POSTS: BlogPost[] = [
     category: 'Marble & Wood Shield',
     title:
       'Marble Protection Film vs. Liquid Sealers: How to Stop Acid Etching & Scratches Forever',
+    metaTitle: 'Marble Protection Film vs Sealers: Stop Etching & Scratches',
+    metaDescription: 'Lemon juice, Arabic coffee and perfume can etch Italian marble in seconds. Compare clear self-healing TPU stone film with liquid sealers for Qatar homes.',
     excerpt:
       'Lemon juice, Arabic coffee, perfume, and hot serving dishes can permanently etch Italian marble in seconds. Learn how optically clear self-healing TPU stone film protects marble and wood.',
     readTime: '4 Min Read',
@@ -278,6 +292,8 @@ export const BLOG_POSTS: BlogPost[] = [
     category: 'Fabric Nano Coating',
     title:
       'Why Every Luxury Sofa & Majlis Carpet in Qatar Needs Hydrophobic SiO2 Nano Coating',
+    metaTitle: 'Hydrophobic Nano Coating for Sofas & Majlis Carpets in Qatar',
+    metaDescription: 'Coffee, tea and juice spills bead up on white bouclé sofas and silk carpets without changing the fabric’s softness or colour. How SiO2 nano coating works.',
     excerpt:
       'Watch coffee, tea, juice, and chocolate spills bead up like mercury on white bouclé sofas and silk carpets—without changing the fabric’s softness, color, or breathability.',
     readTime: '4 Min Read',

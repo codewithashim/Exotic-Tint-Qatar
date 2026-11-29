@@ -34,6 +34,7 @@ export default function ContactFaqSection() {
                   type="button"
                   onClick={() => setOpenFaqIdx(isOpen ? -1 : idx)}
                   aria-expanded={isOpen}
+                  aria-controls={`contact-faq-${idx}`}
                   className="w-full p-4 sm:p-5 text-start flex items-center justify-between gap-4 cursor-pointer hover:bg-fg/5 transition-colors"
                 >
                   <span className="font-display font-extrabold text-sm sm:text-base text-fg">
@@ -43,11 +44,14 @@ export default function ContactFaqSection() {
                     {isOpen ? '−' : '+'}
                   </span>
                 </button>
-                {isOpen && (
-                  <div className="px-4 sm:px-5 pb-5 text-xs sm:text-sm text-fg-dim leading-relaxed border-t border-fg/10 pt-3">
-                    {faq.a}
-                  </div>
-                )}
+                {/* Always in the HTML (crawlable), only shown when open. */}
+                <div
+                  id={`contact-faq-${idx}`}
+                  hidden={!isOpen}
+                  className="px-4 sm:px-5 pb-5 text-xs sm:text-sm text-fg-dim leading-relaxed border-t border-fg/10 pt-3"
+                >
+                  {faq.a}
+                </div>
               </div>
             );
           })}

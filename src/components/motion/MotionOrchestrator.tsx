@@ -19,6 +19,10 @@ import { consumePendingScroll } from './scroll-restore';
  * "start"/"end" follow the reading direction, so in Arabic (RTL) the x offset is inverted.
  * All reveals use `once: true`, only animate transform/opacity, and are rebuilt (after a full
  * revert) whenever the route or the language changes, then `ScrollTrigger.refresh()` runs.
+ *
+ * Content is never hidden before JavaScript: elements already on screen when this runs simply stay
+ * visible (they are often the Largest Contentful Paint), and only elements below the fold — which
+ * nobody is looking at yet — get the reveal animation.
  */
 export default function MotionOrchestrator() {
   const pathname = usePathname();
@@ -42,7 +46,11 @@ export default function MotionOrchestrator() {
           return;
         }
 
+        // Anything that would trigger immediately is already in view: leave it as painted.
+        const foldLine = window.innerHeight * 0.88;
+
         elements.forEach((el) => {
+          if (el.getBoundingClientRect().top < foldLine) return;
           const type = el.dataset.reveal || 'up';
           const stagger = el.hasAttribute('data-reveal-stagger');
           const targets = stagger ? (Array.from(el.children) as HTMLElement[]) : [el];
@@ -93,7 +101,7 @@ export default function MotionOrchestrator() {
         return () => cleanups.forEach((fn) => fn());
       });
 
-      // Reveals now own the initial hidden state — release the pre-paint CSS guard.
+      // Release the pre-paint guard (it only covers the hero's secondary elements).
       document.documentElement.classList.remove('gsap-pending');
       ScrollTrigger.refresh();
 

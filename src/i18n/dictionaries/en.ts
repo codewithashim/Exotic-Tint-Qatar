@@ -7,9 +7,9 @@
  */
 export const en = {
   meta: {
-    defaultTitle: 'Exotic Tint Qatar | Nano-Ceramic Window Tinting & Surface Protection in Doha',
+    defaultTitle: 'Window Tinting & Protection Films Qatar | Exotic Tint Qatar',
     defaultDescription:
-      'Commercial and residential sun control window film, surface protection film, frosted and decorative film, fabric nano coating, wallpaper, smart film and safety film across Doha, Qatar.',
+      'Window tinting and protective films across Doha and Qatar: sun control, frosted, smart and safety film, marble protection, sofa nano coating and wallpaper.',
     ogImageAlt: 'Exotic Tint Qatar — window tinting and surface protection in Doha, Qatar',
     notFoundTitle: 'Page not found',
     home: 'Home',
@@ -179,9 +179,9 @@ export const en = {
       playVideo: 'Play background video',
       liveVideo: 'LIVE STUDIO VIDEO',
       playStudioVideo: 'PLAY STUDIO VIDEO',
-      titleLine1: 'Top Window',
-      titleAccent: 'Tinting Qatar',
-      titleLine3: 'Best {count} Solutions!',
+      titleLine1: 'Window Tinting &',
+      titleAccent: 'Surface Protection',
+      titleLine3: 'Across Doha & Qatar',
       tagline: '→ Enhance Privacy, Block 99.9% UV Rays & Protect Your Surfaces!',
       bodyLead: 'Get',
       bodyHighlight: 'premium-quality window tinting Qatar',
